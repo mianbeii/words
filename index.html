@@ -5,81 +5,173 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="学单词">
-<meta name="theme-color" content="#E9F0F4">
+<meta name="theme-color" content="#FEF2E7">
+<link rel="preload" href="fonts/biaoti.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <title>学单词</title>
 <style>
-:root{--bg:#E9F0F4;--card:#fff;--ink:#1F3347;--soft:#5F7486;--line:#D3DFE7;--blue:#1F5FA8;--sun:#F6C445}
+/* 字体都在 fonts/ 里，不联网。标题宋体只装了页面固定用到的那几个字，改标题文字时要重做 biaoti.woff2 */
+@font-face{font-family:Newsreader;src:url(fonts/newsreader-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Newsreader;src:url(fonts/newsreader-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Newsreader;src:url(fonts/newsreader-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:Biaoti;src:url(fonts/biaoti.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+4E0A,U+4E86,U+4F1A,U+52A0,U+5355,U+5566,U+5728,U+5B66,U+672C,U+6CA1,U+751F,U+7F51,U+8BCD,U+8FD8,U+8FDE,U+90FD}
+@font-face{font-family:Yinbiao;src:url(fonts/yinbiao.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light;--card:#FFFBF7;--ink:#4A2A24;--soft:#7D4638;--line:#F2D8C9;--field:#FFF3EA;--edge:#DDB3A0;--word:#A8432C;--rose:#B4482F;--gold:#DDA85F;
+  --en:Newsreader,Georgia,"Times New Roman",serif;--song:Biaoti,"Songti SC","Noto Serif CJK SC","Noto Serif SC",serif;
+  --hei:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--ipa:Yinbiao,"Lucida Sans Unicode","Arial Unicode MS",system-ui,sans-serif;
+  --shade:0 1px 0 rgba(255,255,255,.9) inset,0 18px 40px -18px rgba(168,67,44,.38);
+  --sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 200'%3E%3Cdefs%3E%3CradialGradient id='a' cx='180' cy='200' r='180' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23F3A583' stop-opacity='.85'/%3E%3Cstop offset='.36' stop-color='%23F8C3A2' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23FBDCC6' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='360' height='200' fill='url(%23a)'/%3E%3Cg fill='none' stroke='%23D99A55'%3E%3Ccircle cx='180' cy='200' r='66' stroke-opacity='.6'/%3E%3Ccircle cx='180' cy='200' r='98' stroke-opacity='.42'/%3E%3Ccircle cx='180' cy='200' r='132' stroke-opacity='.27'/%3E%3Ccircle cx='180' cy='200' r='168' stroke-opacity='.15'/%3E%3C/g%3E%3C/svg%3E")}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-button:focus-visible,.card:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.wrap{max-width:480px;min-height:100dvh;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-nav{display:flex;gap:17px;white-space:nowrap;align-items:baseline}
-nav button{padding:8px 0;font-size:17px;color:var(--soft);border-bottom:3px solid transparent}
-nav button.on{color:var(--ink);font-weight:600;border-color:var(--sun)}
-nav span{margin-left:auto;font-size:14px;color:var(--soft)}
-main{flex:1;display:flex;flex-direction:column;padding-top:16px}
-.card{flex:1;max-height:560px;background:var(--card);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;cursor:pointer;text-align:left}
-.en{font-family:Georgia,"Times New Roman",serif;font-size:29px;line-height:1.42;margin:0;color:#3D5163}
-.en b{color:var(--blue);font-weight:700}
-.say{align-self:flex-start;margin:16px 0 0 -8px;padding:8px;border-radius:12px;color:var(--soft);display:flex;gap:7px;align-items:center;font-size:15px}
-.say svg{width:23px;height:23px}
-.say:active{background:var(--bg)}
-.hint{margin:auto 0 0;color:var(--soft);font-size:15px;text-align:center}
-.ans{margin-top:14px;border-top:1px solid var(--line);padding-top:18px}
-.cn{font-size:17px;line-height:1.6;margin:0 0 20px}
-.word{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
-.word strong{font-family:Georgia,serif;font-size:25px;color:var(--blue)}
-.ipa{font-family:"Lucida Sans Unicode","Arial Unicode MS",system-ui,sans-serif;font-size:17px;color:var(--soft)}
-.word .say{margin:0}
-.zh{font-size:19px;font-weight:600;margin:6px 0 0}
-.zh i{font-weight:400;color:var(--soft);font-family:Georgia,serif;margin-right:8px}
-.note{font-size:15px;color:var(--soft);margin:8px 0 0}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;height:56px}
-.btns button{border-radius:16px;font-size:18px;font-weight:600;background:var(--card)}
-.btns .yes{background:var(--blue);color:#fff}
-.btns button:active{transform:scale(.98)}
-.hide{visibility:hidden}
-.end{margin:auto;text-align:center}
-.end h1{font-size:26px;margin:0 0 10px}
-.end p{color:var(--soft);line-height:1.7;margin:0 0 24px}
-.end button{background:var(--blue);color:#fff;border-radius:16px;padding:14px 26px;font-size:17px;font-weight:600}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:20px;overflow:hidden}
-li+li{border-top:1px solid var(--line)}
-li button{width:100%;text-align:left;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:baseline}
-li strong{font-family:Georgia,serif;font-size:19px;margin-right:8px}
-li .z{grid-column:1;font-size:15px;color:var(--soft)}
-li .s{font-size:14px;color:var(--soft)}
-li .s.again{color:#8A5A00;font-weight:600}
-.mine{display:flex;gap:8px;margin:14px 0 0 -10px}
-.mine button{padding:8px 10px;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
-form{background:var(--card);border-radius:20px;padding:20px 20px 22px}
-label{display:block;font-size:15px;font-weight:600;margin:18px 0 6px}
+html,body{margin:0;height:100%;color:var(--ink);font-family:var(--hei)}
+html{background:#FCE9DC;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;left:0;background:radial-gradient(220% 40% at 50% 0%,rgba(255,247,238,.9),rgba(255,247,238,0) 100%),radial-gradient(80% 42% at 100% 30%,rgba(250,208,150,.5),rgba(250,208,150,0) 100%),radial-gradient(110% 50% at 0% 78%,rgba(244,176,170,.5),rgba(244,176,170,0) 100%),linear-gradient(172deg,#FDE9DC 0%,#FBD8C8 42%,#F8CCC2 74%,#F8DEC9 100%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,.card:focus-visible,.t:focus-visible,#pop:focus-visible{outline:2.5px solid var(--rose);outline-offset:2px}
+.wrap{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 12px}
+.brand{font-family:var(--song);font-weight:600;font-size:27px;line-height:1.25;letter-spacing:.06em;margin:0}
+#cnt{font-size:15px;color:var(--soft)}
+nav{display:flex;gap:1px;padding:4px;border-radius:26px;background:rgba(255,251,247,.55);white-space:nowrap}
+nav button{flex:1 1 auto;height:44px;padding:0 5px;border-radius:22px;font-family:var(--song);font-weight:600;font-size:16px;color:var(--soft)}
+nav button.on{position:relative;color:var(--ink);background:var(--card);box-shadow:0 4px 12px -5px rgba(168,67,44,.35)}
+nav button.on::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--gold)}
+main{flex:1;display:flex;flex-direction:column;padding-top:14px}
+
+/* 学：卡片 */
+.card{position:relative;overflow:hidden;min-height:clamp(300px,calc(100vh - 236px),600px);min-height:clamp(300px,calc(100dvh - 236px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),600px);background:var(--card);border-radius:30px;box-shadow:var(--shade);padding:28px 24px 24px;display:flex;flex-direction:column;cursor:pointer;text-align:left}
+.card>*{position:relative;z-index:1}
+.card::after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:200px;background:var(--sun) center bottom/360px 200px no-repeat;pointer-events:none}
+.card.open::after{opacity:.38;transform:translateY(56px)}
+.card.open{cursor:auto}
+.en{font-family:var(--en);font-size:28px;line-height:1.46;margin:0;overflow-wrap:break-word}
+.en b{color:var(--word);font-weight:600;background:linear-gradient(rgba(240,184,104,0) 72%,rgba(240,184,104,.5) 72%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.t{cursor:pointer;border-radius:8px;padding:.14em .12em;margin:-.14em -.12em}
+.t.on{background:#FBDCC9}
+@media(hover:hover){.t:hover{background:#FDEADF}.t.on:hover{background:#FBDCC9}}
+.say{align-self:flex-start;min-height:44px;margin:12px 0 0 -10px;padding:0 14px 0 10px;border-radius:22px;color:var(--soft);display:flex;gap:7px;align-items:center;font-size:15px;white-space:nowrap}
+.say svg{width:23px;height:23px;flex:none}
+.say:active{background:var(--field)}
+.hint{margin:auto 0 0;padding-top:34px;color:#6B372B;font-size:16px;line-height:1.5;text-align:center}
+.hint small{display:block;font-size:14px}
+.ans{position:relative;margin-top:14px;padding-top:20px}
+.ans::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--gold),var(--line) 70%);transform-origin:0 50%}
+.cn{font-size:17px;line-height:1.65;margin:0 0 18px}
+.word{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+.word strong{font-family:var(--en);font-weight:600;font-size:33px;line-height:1.2;color:var(--word);overflow-wrap:anywhere}
+.ipa{font-family:var(--ipa);font-size:18px;color:var(--soft);overflow-wrap:anywhere}
+.word .say{margin:0;padding:0 11px}
+.zh{font-size:19px;line-height:1.5;font-weight:600;margin:4px 0 0}
+.zh i{font-weight:400;color:var(--soft);font-family:var(--en);margin-right:8px}
+.note{font-size:15px;line-height:1.55;color:var(--soft);margin:10px 0 0;padding-left:12px;border-left:2px solid var(--gold)}
+.mine{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.mine .bk{color:var(--word);font-weight:600}
+.mine .bk.on{color:#74470A;background:#FBE6BF;border-color:#F0D29A}
+.mine button{min-height:44px;padding:0 15px;border-radius:22px;font-size:15px;color:var(--soft);background:var(--field);border:1px solid var(--line)}
+.btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:16px;min-height:56px}
+.btns button{height:56px;border-radius:28px;font-size:17px;font-weight:600;white-space:nowrap;background:var(--card);color:var(--soft);box-shadow:0 8px 18px -10px rgba(168,67,44,.36)}
+.btns .yes,.save{background:linear-gradient(180deg,#BE4F37,#AE452D);color:#fff}
+.btns button:active,.save:active{transform:scale(.98)}
+.btns svg{width:17px;height:17px;vertical-align:-3px;margin-left:5px}
+
+/* 点一个词弹出来的小卡片 */
+#pop{position:absolute;z-index:9;top:0;left:0;width:max-content;min-width:172px;max-width:min(320px,calc(100vw - 24px));overflow:auto;padding:14px 18px 15px;border-radius:20px;background:#5A3129;color:#FFF3EA;box-shadow:0 14px 32px -12px rgba(74,42,36,.45);cursor:auto}
+#pop[hidden]{display:none}
+#pop:focus{outline:0}
+.pw+.pw{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,243,234,.22)}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+.ph strong{font-family:var(--en);font-weight:600;font-size:23px;line-height:1.25;overflow-wrap:anywhere}
+#pop .ipa{color:#FBD3B8;font-size:16px}
+#pop .ipa small{font-family:var(--hei);font-size:13px;margin-left:6px}
+#pop .say{min-height:44px;margin:-6px -12px -6px auto;padding:0 11px;color:#FBD3B8}
+#pop .say:active{background:rgba(255,243,234,.14)}
+#pop p{margin:4px 0 0;font-size:16px;line-height:1.5}
+#pop p i{font-family:var(--en);color:#FBD3B8;margin-right:6px}
+#pop .bk{min-height:42px;margin:12px 0 0;padding:0 16px;border-radius:21px;font-size:15px;font-weight:600;background:#FBD3B8;color:#4A2A24}
+#pop .bk.on{background:rgba(255,243,234,.16);color:#FFF3EA}
+#pop p.pt{font-size:15px;color:#FBE3D3}
+.popping{cursor:pointer}
+
+/* 空、学完 */
+.end{margin:auto;width:100%;text-align:center;padding:0 10px 64px}
+.end::before{content:"";display:block;height:170px;margin:0 auto 22px;max-width:360px;background:var(--sun) center bottom/320px auto no-repeat;border-bottom:1px solid rgba(201,138,70,.55)}
+.end h1{font-family:var(--song);font-weight:600;font-size:28px;letter-spacing:.06em;margin:0 0 8px}
+.end p{color:var(--soft);font-size:16px;line-height:1.7;margin:0}
+
+/* 两张单子 */
+ul{list-style:none;margin:0;padding:6px 0;background:var(--card);border-radius:28px;box-shadow:var(--shade);overflow:hidden}
+li+li{border-top:1px solid var(--line);margin:0 20px}
+li:first-child{margin:0 20px}
+li>button{width:100%;text-align:left;padding:15px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline}
+li>button>span:first-child{display:flex;flex-wrap:wrap;align-items:baseline}
+li>button:active strong{color:var(--word)}
+li strong{font-family:var(--en);font-weight:600;font-size:22px;margin-right:9px;overflow-wrap:anywhere}
+li .ipa{font-size:16px}
+li .z{grid-column:1;font-size:15px;line-height:1.5;color:var(--soft)}
+li .s{font-size:13px;line-height:1;padding:6px 10px;border-radius:13px;color:var(--soft);background:var(--field)}
+li .s:empty{display:none}
+li .s.again{color:#74470A;background:#FBE6BF;font-weight:600}
+
+.bookl li{padding:16px 0 10px}
+.bookl .word strong{font-size:25px;margin:0}
+.bookl .word .say{margin:-4px -11px -4px auto}
+.bookl .z{margin:4px 0 0;font-size:16px;color:var(--ink)}
+.bookl .z i{font-family:var(--en);color:var(--soft);margin-right:7px}
+.from{font-family:var(--en);font-size:17px;line-height:1.5;color:var(--soft);margin:9px 0 0;padding-left:12px;border-left:2px solid var(--gold);overflow-wrap:break-word}
+.from b{font-weight:600;color:var(--word)}
+li .out{display:block;width:fit-content;text-align:right;min-height:44px;margin:0 -12px 0 auto;padding:0 12px;font-size:14px;color:var(--soft)}
+.gone>:not(.out){opacity:.38}
+li.gone .out{color:var(--word);font-weight:600}
+
+/* 加词 */
+form{background:var(--card);border-radius:28px;box-shadow:var(--shade);padding:24px 20px 22px}
+label{display:block;font-size:15px;font-weight:600;margin:18px 0 7px 2px}
 label:first-child{margin-top:0}
-label small{font-weight:400;color:var(--soft);font-size:14px;margin-left:6px}
-input,textarea{width:100%;font:inherit;font-size:17px;color:inherit;background:var(--bg);border:1.5px solid transparent;border-radius:12px;padding:12px 13px;-webkit-appearance:none}
-textarea{resize:vertical;line-height:1.5;min-height:78px;display:block}
-input:focus,textarea:focus{outline:0;border-color:var(--blue);background:#fff}
-#fw,#fe{font-family:Georgia,serif;font-size:19px}
+label small{font-weight:400;color:var(--soft);font-size:14px;margin-left:7px}
+input,textarea{width:100%;font:inherit;font-size:17px;color:inherit;background:var(--field);border:1.5px solid var(--edge);border-radius:16px;padding:12px 14px;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;line-height:1.5;min-height:80px;display:block}
+input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;box-shadow:0 0 0 3px rgba(221,168,95,.3)}
+#fw,#fe{font-family:var(--en);font-size:20px}
+#fi{font-family:var(--ipa);font-size:18px;color:var(--ink)}
 .tip{font-size:14px;color:var(--soft);margin:7px 2px 0;line-height:1.5}
 .tip:empty{display:none}
-.tip.bad{color:#A3341F}
-.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.tip.bad{color:#A32A17}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pick:empty{display:none}
-.pick button{background:var(--bg);border-radius:12px;padding:9px 12px;font-size:15px;text-align:left;line-height:1.4}
-.pick button.on{background:var(--ink);color:#fff}
-.save{width:100%;background:var(--blue);color:#fff;border-radius:16px;height:54px;font-size:18px;font-weight:600;margin-top:22px}
-.bak{padding:18px 4px 0;font-size:15px;color:var(--soft);line-height:1.6}
-.bak button{color:var(--blue);text-decoration:underline;text-underline-offset:4px;padding:8px 14px 8px 0}
+.pick button{min-height:42px;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:9px 13px;font-size:15px;text-align:left;line-height:1.4}
+.pick button.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.save{width:100%;border-radius:28px;height:56px;font-size:18px;font-weight:600;margin-top:24px;box-shadow:0 8px 18px -10px rgba(168,67,44,.5)}
+.bak{margin-top:14px;padding:18px 20px;border-radius:28px;background:rgba(255,251,247,.6);font-size:15px;color:var(--soft);line-height:1.6}
+.bak button{min-height:44px;margin:10px 8px 0 0;padding:0 16px;border-radius:22px;background:var(--card);color:var(--word);font-weight:600}
+
+/* 动画：只在换卡、翻开、弹出小卡片的那一下放 */
+@media(prefers-reduced-motion:no-preference){
+  .card.enter{animation:enter .38s cubic-bezier(.2,.75,.25,1) both}
+  .card.flip::after{animation:sink .7s cubic-bezier(.3,.7,.2,1) both}
+  .card.flip .ans::before{animation:line .55s cubic-bezier(.3,.7,.2,1) both}
+  .card.flip .ans>*{animation:rise .46s cubic-bezier(.2,.75,.25,1) both}
+  .card.flip .ans>:nth-child(2){animation-delay:.07s}
+  .card.flip .ans>:nth-child(3){animation-delay:.13s}
+  .card.flip .ans>:nth-child(n+4){animation-delay:.18s}
+  .btns.flip button{animation:rise .4s .12s cubic-bezier(.2,.75,.25,1) both}
+  #pop.in{animation:pop .2s cubic-bezier(.2,.8,.3,1) both}
+}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+@keyframes sink{from{opacity:1;transform:none}}
+@keyframes line{from{transform:scaleX(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav><button id="t1">学</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t4">加词</button><span id="cnt"></span></nav>
+  <header><p class="brand">学单词</p><span id="cnt"></span></header>
+  <nav><button id="t1">学</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t5">生词本</button><button id="t4">加词</button></nav>
   <main id="m"></main>
 </div>
+<div id="pop" role="dialog" aria-label="单词解释" aria-live="polite" tabindex="-1" hidden></div>
 <script>
 const KEY='mianbei-words-v1';
 let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -88,13 +180,20 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const MKEY='mianbei-words-mine-v1';
 let mine=[]; try{mine=JSON.parse(localStorage.getItem(MKEY))||[]}catch(e){}
 const saveMine=()=>{try{localStorage.setItem(MKEY,JSON.stringify(mine));return true}catch(e){return false}};
+// 生词本：单独一份收藏，每条是 {w, ipa, zh:[一行一个意思], en 出自哪句（那个词用 ** 包着）, d 哪天收的}
+const BKEY='mianbei-words-book-v1';
+const okBook=a=>(Array.isArray(a)?a:[]).filter(y=>y&&typeof y.w==='string'&&y.w&&Array.isArray(y.zh)).map(y=>({w:y.w,ipa:String(y.ipa||''),zh:y.zh.map(String),en:String(y.en||''),d:String(y.d||'')}));
+let book=[]; try{book=okBook(JSON.parse(localStorage.getItem(BKEY)))}catch(e){}
+const saveBook=()=>{try{localStorage.setItem(BKEY,JSON.stringify(book));return true}catch(e){return false}};
+const inBook=w=>book.findIndex(y=>y.w.toLowerCase()===w.toLowerCase());
 const merge=()=>{W=[...base,...mine]};
 const ipa=x=>x.ipa?`<span class="ipa">/${esc(x.ipa)}/</span>`:'';
 const id=x=>x.id||x.w, $=s=>document.querySelector(s), m=$('#m');
 const plain=x=>x.en.replace(/\*\*/g,'');
 const done=x=>(st[id(x)]||{}).k==='ok';
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
-let W=[], base=[], edit=null, q=[], open=false, solo=null, tab=1;
+const NEXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+let W=[], base=[], edit=null, q=[], open=false, solo=null, tab=1, seen=null;
 
 function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return v.find(v=>/Samantha|Ava|Allison|Google US/i.test(v.name))||v[0]}
 function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=.88;speechSynthesis.speak(u)}
@@ -115,25 +214,133 @@ function mark(x,ok){
   if(back){solo=null;tab=back;build();return draw()}
   q.shift(); if(!ok)q.push(x); draw();
 }
+// 下一个：只翻页，不写任何记录。学的时候这张排到最后；从单子点进来的，翻到单子里的下一个
+const peers=()=>solo?W.filter(y=>done(y)===done(solo)).reverse():q;
+function next(){
+  if(solo){const L=peers();solo=L[(L.indexOf(solo)+1)%L.length]}
+  else{q.push(q.shift());open=false}
+  draw();scrollTo(0,0);
+}
+// 「加入生词本」按钮：再点一下就取消，同一个词只收一次
+const day=()=>{const d=new Date(),two=v=>String(v).padStart(2,'0');return `${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`};
+const face=(b,w)=>{const on=inBook(w)>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 已加入':'加入生词本'};
+function bookBtn(b,o){
+  face(b,o.w);
+  b.onclick=e=>{e.stopPropagation();const old=book,i=inBook(o.w);
+    book=i<0?[...book,{...o,d:day()}]:book.filter((y,n)=>n!==i);
+    if(!saveBook()){book=old;b.textContent='没存上，换个浏览器试试';return}
+    face(b,o.w)};
+}
+// 句子：标粗的是生词，其他每个词都能点
+const WORD=/[\p{Script=Latin}\p{M}\p{N}]+(?:['’‐-][\p{Script=Latin}\p{M}\p{N}]+)*/gu;
+const words=s=>{let r='',i=0;for(const k of s.matchAll(WORD)){r+=esc(s.slice(i,k.index));i=k.index+k[0].length;r+=/\p{N}/u.test(k[0])?esc(k[0]):`<span class="t" role="button" tabindex="0">${esc(k[0])}</span>`}return r+esc(s.slice(i))};
+const sentence=en=>en.split(/\*\*(.+?)\*\*/).map((s,i)=>i%2?`<b>${esc(s)}</b>`:words(s)).join('');
 function card(x){
-  m.innerHTML=`<div class="card" id="c" tabindex="0"><p class="en" lang="en">${esc(x.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>
+  // 只有换了一张、或刚刚翻开，才放动画；原样重画不放
+  const fx=!seen?'':seen.id!==id(x)?(open?'':'enter'):open===seen.open?'':open?'flip':'enter'; seen={id:id(x),open};
+  m.innerHTML=`<div class="card ${open?'open':''} ${fx}" id="c" tabindex="0"><p class="en" lang="en">${sentence(x.en)}</p>
   <button class="say" id="s1" aria-label="念整句">${ICON}念一遍</button>
-  ${open?`<div class="ans">${x.cn?`<p class="cn">${esc(x.cn)}</p>`:''}<div class="word"><strong lang="en">${esc(x.w)}</strong>${ipa(x)}<button class="say" id="s2" aria-label="念单词">${ICON}</button></div><p class="zh"><i>${esc(x.pos||'')}</i>${esc(x.zh)}</p>${x.note?`<p class="note">${esc(x.note)}</p>`:''}${mine.includes(x)?'<div class="mine"><button id="ed">改一改</button><button id="rm">删掉</button></div>':''}</div>`:'<p class="hint">先猜猜，点一下看意思</p>'}</div>
-  <div class="btns ${open?'':'hide'}"><button id="no">${done(x)?'放回去再学':'再看看'}</button><button class="yes" id="yes">学会了</button></div>`;
-  $('#c').onclick=()=>{if(!open){open=true;draw()}};
-  $('#c').onkeydown=e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')&&!open){e.preventDefault();open=true;draw()}};
+  ${open?`<div class="ans">${x.cn?`<p class="cn">${esc(x.cn)}</p>`:''}<div class="word"><strong lang="en">${esc(x.w)}</strong>${ipa(x)}<button class="say" id="s2" aria-label="念单词">${ICON}</button></div><p class="zh"><i>${esc(x.pos||'')}</i>${esc(x.zh)}</p>${x.note?`<p class="note">${esc(x.note)}</p>`:''}<div class="mine"><button class="bk" id="bk"></button>${mine.includes(x)?'<button id="ed">改一改</button><button id="rm">删掉</button>':''}</div></div>`:'<p class="hint">先猜猜，点一下看意思<small>别的词不认识，就点那个词</small></p>'}</div>
+  <div class="btns ${fx==='flip'?fx:''}">${open?`<button id="no">${done(x)?'放回去再学':'再看看'}</button><button class="yes" id="yes">学会了</button>`:''}${peers().length>1?`<button id="nx">下一个${open?'':NEXT}</button>`:''}</div>`;
+  $('#c').onclick=e=>{const t=e.target.closest('.t');if(t)return peek(t);if(!open){open=true;draw()}};
+  $('#c').onkeydown=e=>{if(e.target.matches('.t')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return peek(e.target,true)}
+    if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')&&!open){e.preventDefault();open=true;draw()}};
   $('#s1').onclick=e=>{e.stopPropagation();say(plain(x))};
   if(open)$('#s2').onclick=e=>{e.stopPropagation();say(x.w)};
+  if(open)bookBtn($('#bk'),{w:x.w,ipa:x.ipa||'',zh:[((x.pos||'')+' '+x.zh).trim()],en:x.en});
   if($('#ed')){
     $('#ed').onclick=e=>{e.stopPropagation();edit=x;solo=null;tab=4;draw();scrollTo(0,0)};
     $('#rm').onclick=e=>{e.stopPropagation();if(!confirm(`删掉 ${x.w} 吗？删了就找不回来了。`))return;
       mine=mine.filter(y=>y!==x);delete st[id(x)];saveMine();save();merge();if(solo){solo=null;tab=2}open=false;build();draw()};
   }
-  $('#no').onclick=()=>mark(x,false); $('#yes').onclick=()=>mark(x,true);
+  if(open){$('#no').onclick=()=>mark(x,false);$('#yes').onclick=()=>mark(x,true)}
+  if($('#nx'))$('#nx').onclick=next;
+}
+
+// —— 点句子里的词：弹出音标和解释，点别处收回去；只看，不写记录 ——
+const pop=$('#pop'); let at=null;
+function shut(){if(!at)return;at.classList.remove('on');at=null;pop.hidden=true;pop.innerHTML='';document.body.classList.remove('popping')}
+const SHORT={"n't":'not',"'re":'are',"'ve":'have',"'ll":'will',"'m":'am',"'d":'would 或 had'}, ODD={"can't":'can',"won't":'will',"shan't":'shall'};
+// 出自哪句：整句去掉原来的星号，改成标点到的这个词
+const from=t=>[...t.parentNode.childNodes].map(n=>n===t?`**${n.textContent}**`:n.textContent).join('');
+// 一个词 → 词典里的解释；变形的先找原形，查不到返回 null
+function entry(t){
+  const e=has(dict.d,t), b=has(dict.i,t), o=has(dict.o,t);
+  if(e){const S=senses(e[1]).slice(0,4);return {w:t,ipa:fixIpa(e[0]),S:o&&has(dict.d,o)?[...S.slice(0,3),...senses(dict.d[o][1]).slice(0,2).map(y=>({...y,zh:y.zh+`（${o} 的变形）`}))]:S}}
+  if(b&&has(dict.d,b))return {w:b,ipa:fixIpa(dict.d[b][0]),S:senses(dict.d[b][1]).slice(0,4),tip:`${t} 的原形是 ${b}`};
+  return null;
+}
+function lookup(raw){
+  const t=raw.toLowerCase().replace(/[’]/g,"'").replace(/‐/g,'-').normalize('NFC'), bare=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/æ/g,'ae').replace(/œ/g,'oe');
+  const one=s=>entry(s)||entry(bare(s));
+  let e=one(t); if(e)return [e];
+  const k=t.match(/^(.+?)(n't|'re|'ve|'ll|'m|'d|'s)$/);
+  if(k){
+    const w=ODD[t]||k[1]; e=one(w);
+    const tip=k[2]!=="'s"?`${raw} 就是 ${w} ${SHORT[k[2]]}`:w==='let'?`${raw} 就是 let us`:/^(it|he|she|that|this|what|who|there|here|where|how|when)$/.test(w)?`${raw} 就是 ${w} is，有时是 ${w} has`:`${raw}：${w} 后面加 ’s，多半是「……的」`;
+    return e?[{...e,tip:e.tip?`${tip}；${e.tip}`:tip}]:[];
+  }
+  if(t.includes('-')){
+    e=one(t.replace(/-/g,''))||one(t.replace(/-/g,' ')); if(e)return [e];
+    return t.split('-').map(one).filter(Boolean).slice(0,3);
+  }
+  return [];
+}
+function place(){
+  // 先放下面，放不下就放上面；左右不出屏，也不盖住点的那个词
+  const R=at.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=window.innerHeight, gap=10;
+  pop.style.maxHeight='none';
+  const h=pop.offsetHeight, w=pop.offsetWidth, below=vh-R.bottom-gap-12, above=R.top-gap-12, down=h<=below||below>=above;
+  const H=Math.min(h,Math.max(down?below:above,96));
+  pop.style.maxHeight=H+'px';
+  const left=Math.max(12,Math.min(R.left+R.width/2-w/2,vw-w-12));
+  pop.style.left=left+scrollX+'px';
+  pop.style.top=(down?R.bottom+gap:R.top-gap-H)+scrollY+'px';
+  pop.style.transformOrigin=`${R.left+R.width/2-left}px ${down?0:H}px`;
+}
+function show(html){pop.innerHTML=html;pop.hidden=false;pop.querySelectorAll('.say').forEach(b=>b.onclick=()=>say(b.dataset.w));place()}
+async function peek(t,key){
+  if(at===t)return shut();
+  shut(); at=t; t.classList.add('on'); document.body.classList.add('popping');
+  const raw=t.textContent, line=s=>`<div class="ph"><strong lang="en">${esc(raw)}</strong><button class="say" data-w="${esc(raw)}" aria-label="念单词">${ICON}</button></div><p class="pt">${s}</p>`;
+  pop.classList.remove('in'); void pop.offsetWidth; pop.classList.add('in');
+  if(!dict){show(line('头一次用，正在打开词典…'));if(key)pop.focus({preventScroll:true});await loadDict();if(at!==t||!t.isConnected)return}
+  if(!dict)show(line('词典没打开，等有网了再点一下。'));
+  else{
+    const E=lookup(raw);
+    show(E.length?E.map(e=>`<div class="pw"><div class="ph"><strong lang="en">${esc(e.w)}</strong>${e.ipa?`<span class="ipa">/${esc(e.ipa)}/<small>英式</small></span>`:''}<button class="say" data-w="${esc(e.w)}" aria-label="念单词">${ICON}</button></div>${e.tip?`<p class="pt">${esc(e.tip)}</p>`:''}${e.S.map(y=>`<p>${y.pos?`<i>${esc(y.pos)}</i>`:''}${esc(y.zh)}</p>`).join('')}<button class="bk"></button></div>`).join(''):line('词典里没有这个词。想收的话，去「加词」自己填。'));
+    pop.querySelectorAll('.bk').forEach((b,i)=>bookBtn(b,{w:E[i].w,ipa:E[i].ipa,zh:E[i].S.map(y=>(y.pos+' '+y.zh).trim()),en:from(t)}));
+  }
+  if(key)pop.focus({preventScroll:true});
+}
+// 弹着的时候：点别的词就换一个；点按钮照常；点其他地方只收回，不翻卡
+document.addEventListener('click',e=>{
+  if(!at||pop.contains(e.target)||e.target.closest('.t'))return;
+  shut(); if(!e.target.closest('button,input,textarea')){e.stopPropagation();e.preventDefault()}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&at){const t=at;shut();t.focus({preventScroll:true})}});
+addEventListener('resize',shut);
+// —— 生词本：只是收藏，不进「学」，也不动「还在学」「学会了」 ——
+function shelf(){
+  const n=()=>{$('#cnt').textContent=`${book.length} 个`}; n();
+  if(!book.length){m.innerHTML='<div class="end"><p>点句子里不认识的词，再点「加入生词本」，<br>就会收到这里。</p></div>';return}
+  const L=[...book].reverse();
+  m.innerHTML='<ul class="bookl">'+L.map(y=>`<li><div class="word"><strong lang="en">${esc(y.w)}</strong>${ipa(y)}<button class="say" aria-label="念单词">${ICON}</button></div>${y.zh.map(z=>`<p class="z">${esc(z).replace(/^([a-z]+\.) /,'<i>$1</i>')}</p>`).join('')}${y.en?`<p class="from" lang="en">${esc(y.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`:''}<button class="out">移除</button></li>`).join('')+'</ul>';
+  m.querySelectorAll('li').forEach((li,i)=>{
+    const y=L[i], b=li.querySelector('.out'); let was=-1;
+    li.querySelector('.say').onclick=()=>say(y.w);
+    // 移除后先留在原地，点错了还能放回去；离开这页就真的没了
+    b.onclick=()=>{const old=book;
+      if(was<0){was=book.indexOf(y);book=book.filter(z=>z!==y)}else{book=[...book.slice(0,was),y,...book.slice(was)];was=-1}
+      if(!saveBook()){book=old;was=was<0?book.indexOf(y):-1;return}
+      li.classList.toggle('gone',was>=0);b.textContent=was>=0?'放回去':'移除';n()};
+  });
 }
 function draw(){
+  shut(); $('#t5').className=tab===5?'on':'';
   $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':''; $('#t3').className=tab===3?'on':''; $('#t4').className=tab===4?'on':'';
   if(tab===4){$('#cnt').textContent='';return form()}
+  if(tab===5)return shelf();
   if(tab>1){
     const L=W.filter(x=>done(x)===(tab===3)).reverse();
     $('#cnt').textContent=`${L.length} 个`;
@@ -150,6 +357,7 @@ function draw(){
 $('#t1').onclick=()=>{tab=1;solo=null;open=false;build();draw()};
 $('#t2').onclick=()=>{tab=2;solo=null;open=false;draw()};
 $('#t3').onclick=()=>{tab=3;solo=null;open=false;draw()};
+$('#t5').onclick=()=>{tab=5;solo=null;open=false;draw();scrollTo(0,0)};
 $('#t4').onclick=()=>{tab=4;solo=null;edit=null;open=false;draw()};
 
 // —— 自己加词：查晃晃读书的词典，自动填音标和中文 ——
@@ -184,7 +392,7 @@ function form(){
   <label for="fe">英文句子<small>单词会自动标粗</small></label><textarea id="fe" lang="en" autocapitalize="sentences">${esc(x.en?plain(x):'')}</textarea><p class="tip bad" id="te" role="alert"></p>
   <label for="fc">句子的中文<small>可以不写</small></label><textarea id="fc">${esc(x.cn||'')}</textarea>
   <button class="save">${edit?'改好了':'加进去'}</button></form>
-  ${edit?'':`<div class="bak">自己加的词和学会的记录，都存在这个手机里。<br><button id="b1">复制一份备份</button><button id="b2">用备份恢复</button><p class="tip" id="tb" role="status"></p></div>`}`;
+  ${edit?'':`<div class="bak">自己加的词、生词本和学会的记录，都存在这个手机里。<br><button id="b1">复制一份备份</button><button id="b2">用备份恢复</button><p class="tip" id="tb" role="status"></p></div>`}`;
   const fw=$('#fw'), tip=$('#tw'); let timer, seq=0;
   async function look(){
     const n=++seq; let w=fw.value.trim().toLowerCase(); $('#pk').innerHTML=''; tip.textContent=''; if(!w)return;
@@ -217,11 +425,13 @@ function form(){
   };
   if(edit)return;
   const tb=t=>{$('#tb').textContent=t};
-  $('#b1').onclick=async()=>{const t=JSON.stringify({words:1,st,mine});try{await navigator.clipboard.writeText(t);tb('复制好了，找个地方粘贴存着，比如备忘录。')}catch(e){prompt('全选复制这一段，存起来：',t)}};
+  $('#b1').onclick=async()=>{const t=JSON.stringify({words:1,st,mine,book});try{await navigator.clipboard.writeText(t);tb('复制好了，找个地方粘贴存着，比如备忘录。')}catch(e){prompt('全选复制这一段，存起来：',t)}};
   $('#b2').onclick=()=>{const t=prompt('把备份的那段粘贴到这里：');if(!t)return;
     try{const j=JSON.parse(t);if(j.words!==1||!Array.isArray(j.mine)||typeof j.st!=='object')throw 0;
       const ok=j.mine.filter(y=>y&&typeof y.w==='string'&&typeof y.en==='string'&&y.id&&!mine.some(z=>z.id===y.id));
-      mine=[...mine,...ok];st={...j.st,...st};saveMine();save();merge();build();tb(`恢复好了，加回来 ${ok.length} 个自己加的词。`)}
+      mine=[...mine,...ok];st={...j.st,...st};saveMine();save();merge();build();
+      const bk=okBook(j.book).filter((y,i,a)=>inBook(y.w)<0&&a.findIndex(z=>z.w.toLowerCase()===y.w.toLowerCase())===i);if(bk.length){book=[...book,...bk];saveBook()}
+      tb(`恢复好了，加回来 ${ok.length} 个自己加的词${bk.length?`，生词本 ${bk.length} 个`:''}。`)}
     catch(e){tb('这段不像备份，看看是不是没复制全。')}};
   loadDict();
 }
