@@ -77,21 +77,23 @@ main{flex:1;display:flex;flex-direction:column;padding-top:14px}
 .btns svg{width:17px;height:17px;vertical-align:-3px;margin-left:5px}
 
 /* 点一个词弹出来的小卡片 */
-#pop{position:absolute;z-index:9;top:0;left:0;width:max-content;min-width:172px;max-width:min(320px,calc(100vw - 24px));overflow:auto;padding:14px 18px 15px;border-radius:20px;background:#5A3129;color:#FFF3EA;box-shadow:0 14px 32px -12px rgba(74,42,36,.45);cursor:auto}
+#pop{position:absolute;z-index:9;top:0;left:0;width:max-content;min-width:150px;max-width:min(272px,calc(100vw - 24px));overflow:auto;padding:10px 15px 11px;border:1px solid #EFCFB4;border-radius:20px;background:linear-gradient(180deg,#FFF8EF,#FFF0E3);color:var(--ink);box-shadow:0 12px 28px -12px rgba(168,90,60,.42),0 2px 6px rgba(168,90,60,.08);cursor:auto}
 #pop[hidden]{display:none}
 #pop:focus{outline:0}
-.pw+.pw{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,243,234,.22)}
-.ph{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
-.ph strong{font-family:var(--en);font-weight:600;font-size:23px;line-height:1.25;overflow-wrap:anywhere}
-#pop .ipa{color:#FBD3B8;font-size:16px}
-#pop .ipa small{font-family:var(--hei);font-size:13px;margin-left:6px}
-#pop .say{min-height:44px;margin:-6px -12px -6px auto;padding:0 11px;color:#FBD3B8}
-#pop .say:active{background:rgba(255,243,234,.14)}
-#pop p{margin:4px 0 0;font-size:16px;line-height:1.5}
-#pop p i{font-family:var(--en);color:#FBD3B8;margin-right:6px}
-#pop .bk{min-height:42px;margin:12px 0 0;padding:0 16px;border-radius:21px;font-size:15px;font-weight:600;background:#FBD3B8;color:#4A2A24}
-#pop .bk.on{background:rgba(255,243,234,.16);color:#FFF3EA}
-#pop p.pt{font-size:15px;color:#FBE3D3}
+.pw+.pw{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px}
+.ph strong{font-family:var(--en);font-weight:600;font-size:21px;line-height:1.3;color:var(--word);overflow-wrap:anywhere}
+#pop .ipa{font-size:15px}
+#pop .ipa small{font-family:var(--hei);font-size:12px;margin-left:5px}
+#pop .say{min-height:44px;margin:-8px -11px -8px auto;padding:0 10px}
+#pop .say svg{width:20px;height:20px}
+#pop .say:active{background:#FBE3D3}
+#pop p{margin:2px 0 0;font-size:15px;line-height:1.5}
+#pop p i{font-family:var(--en);color:var(--soft);margin-right:6px}
+#pop p.pt{font-size:14px;color:var(--soft)}
+#pop .bk{position:relative;min-height:32px;margin:8px 0 0 -2px;padding:0 13px;border-radius:16px;font-size:14px;font-weight:600;background:#FCDDCA;color:#8E3A26}
+#pop .bk::after{content:"";position:absolute;top:-6px;right:-8px;bottom:-6px;left:-8px}
+#pop .bk.on{color:#74470A;background:#FBE6BF}
 .popping{cursor:pointer}
 
 /* 空、学完 */
@@ -287,15 +289,16 @@ function lookup(raw){
   return [];
 }
 function place(){
-  // 先放下面，放不下就放上面；左右不出屏，也不盖住点的那个词
-  const R=at.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=window.innerHeight, gap=10;
+  // 先放在整句话下面，不挡句子；句子太长或放不下，再贴着那个词放下面或上面。左右不出屏，也不盖住点的那个词
+  const R=at.getBoundingClientRect(), S=at.parentNode.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=window.innerHeight, gap=8;
   pop.style.maxHeight='none';
-  const h=pop.offsetHeight, w=pop.offsetWidth, below=vh-R.bottom-gap-12, above=R.top-gap-12, down=h<=below||below>=above;
+  const h=pop.offsetHeight, w=pop.offsetWidth, clear=S.bottom-R.bottom<=130&&S.bottom+gap+h<=vh-12, from=clear?S.bottom:R.bottom;
+  const below=vh-from-gap-12, above=R.top-gap-12, down=h<=below||below>=above;
   const H=Math.min(h,Math.max(down?below:above,96));
   pop.style.maxHeight=H+'px';
-  const left=Math.max(12,Math.min(R.left+R.width/2-w/2,vw-w-12));
+  const edge=vw-w>=52?26:12, left=Math.max(edge,Math.min(R.left+R.width/2-w/2,vw-w-edge));
   pop.style.left=left+scrollX+'px';
-  pop.style.top=(down?R.bottom+gap:R.top-gap-H)+scrollY+'px';
+  pop.style.top=(down?from+gap:R.top-gap-H)+scrollY+'px';
   pop.style.transformOrigin=`${R.left+R.width/2-left}px ${down?0:H}px`;
 }
 function show(html){pop.innerHTML=html;pop.hidden=false;pop.querySelectorAll('.say').forEach(b=>b.onclick=()=>say(b.dataset.w));place()}
