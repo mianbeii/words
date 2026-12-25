@@ -148,6 +148,31 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 .bak{margin-top:14px;padding:18px 20px;border-radius:28px;background:rgba(255,251,247,.6);font-size:15px;color:var(--soft);line-height:1.6}
 .bak button{min-height:44px;margin:10px 8px 0 0;padding:0 16px;border-radius:22px;background:var(--card);color:var(--word);font-weight:600}
 
+/* 连着听 */
+.side{display:flex;align-items:center;gap:10px}
+#ear{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border-radius:18px;font-size:15px;font-weight:600;color:var(--word);background:var(--card);box-shadow:0 4px 12px -5px rgba(168,67,44,.35);position:relative;white-space:nowrap}
+#ear::after{content:"";position:absolute;top:-5px;right:0;bottom:-5px;left:0}
+#ear[hidden],#play[hidden]{display:none}
+#ear svg{width:15px;height:15px}
+#play{position:fixed;z-index:20;top:0;right:0;bottom:0;left:0;overflow:auto;background:radial-gradient(120% 46% at 50% 0%,#FFF7EE,rgba(255,247,238,0) 100%),linear-gradient(172deg,#FDE9DC 0%,#FBD8C8 46%,#F8CCC2 78%,#F8DEC9 100%)}
+#play:focus{outline:0}
+.pin{max-width:480px;min-height:100%;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.ptop{display:flex;justify-content:space-between;align-items:center;padding:0 4px 12px;font-size:16px;color:var(--soft)}
+.ptop button{min-height:44px;padding:0 16px;margin-right:-4px;border-radius:22px;font-size:15px;font-weight:600;color:var(--soft);background:rgba(255,251,247,.7)}
+.disc{flex:1;min-height:300px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:26px 22px;border-radius:30px;background:var(--card) var(--sun) center bottom/360px 200px no-repeat;box-shadow:var(--shade)}
+.disc strong{font-family:var(--en);font-weight:600;font-size:44px;line-height:1.2;color:var(--word);overflow-wrap:anywhere}
+.disc .ipa{margin-top:6px;font-size:20px;min-height:1.4em}
+.disc .zh{font-size:22px;margin:16px 0 0}
+.disc .from{border:0;padding:0;margin:18px 0 0;font-size:18px}
+.disc .hid{visibility:hidden}
+.ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;margin-top:16px}
+.ctl button{height:60px;border-radius:30px;font-size:17px;font-weight:600;color:var(--soft);background:var(--card);box-shadow:0 8px 18px -10px rgba(168,67,44,.36)}
+.ctl .yes{background:linear-gradient(180deg,#BE4F37,#AE452D);color:#fff}
+.opt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:14px;font-size:15px;color:var(--soft)}
+.opt button{min-height:44px;padding:0 13px;border-radius:22px;font-size:15px;color:var(--soft)}
+.opt button.on{color:var(--word);font-weight:600;background:rgba(255,251,247,.85)}
+.opt .lp{margin-left:6px}
+
 /* 动画：只在换卡、翻开、弹出小卡片的那一下放 */
 @media(prefers-reduced-motion:no-preference){
   .card.enter{animation:enter .38s cubic-bezier(.2,.75,.25,1) both}
@@ -169,11 +194,12 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 </head>
 <body>
 <div class="wrap">
-  <header><p class="brand">学单词</p><span id="cnt"></span></header>
+  <header><p class="brand">学单词</p><span class="side"><span id="cnt"></span><button id="ear" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.4 1.7.9l11-7.4c.7-.4.7-1.4 0-1.8l-11-7.4C8 3.2 7 3.7 7 4.6z"/></svg>连着听</button></span></header>
   <nav><button id="t1">学</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t5">生词本</button><button id="t4">加词</button></nav>
   <main id="m"></main>
 </div>
 <div id="pop" role="dialog" aria-label="单词解释" aria-live="polite" tabindex="-1" hidden></div>
+<div id="play" role="dialog" aria-modal="true" aria-label="连着听" tabindex="-1" hidden></div>
 <script>
 const KEY='mianbei-words-v1';
 let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -340,7 +366,7 @@ function shelf(){
   });
 }
 function draw(){
-  shut(); $('#t5').className=tab===5?'on':'';
+  shut(); $('#ear').hidden=!playlist().length; $('#t5').className=tab===5?'on':'';
   $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':''; $('#t3').className=tab===3?'on':''; $('#t4').className=tab===4?'on':'';
   if(tab===4){$('#cnt').textContent='';return form()}
   if(tab===5)return shelf();
@@ -438,6 +464,75 @@ function form(){
     catch(e){tb('这段不像备份，看看是不是没复制全。')}};
   loadDict();
 }
+// —— 连着听：念英文 → 念中文 → 停几秒 → 下一个。只念，不写学习记录 ——
+const EKEY='mianbei-words-ear-v1';
+let ear={gap:4,loop:true}; try{const e=JSON.parse(localStorage.getItem(EKEY))||{};ear={gap:[2,4,7].includes(e.gap)?e.gap:4,loop:e.loop!==false}}catch(e){}
+const saveEar=()=>{try{localStorage.setItem(EKEY,JSON.stringify(ear))}catch(e){}};
+const play=$('#play'); let P=null, lock=null;
+// 念出来的中文：去掉词性和括号里的补充，太长的只念前三个意思
+const speakable=z=>z.replace(/^[a-z]+\.\s*/i,'').replace(/（[^）]*）|\([^)]*\)|\[[^\]]*\]|<[^>]*>/g,'').split(/[，,；;、]/).map(t=>t.trim()).filter(Boolean).slice(0,3).join('，');
+function playlist(){
+  if(tab===5)return [...book].reverse().map(y=>({w:y.w,ipa:y.ipa,show:y.zh.slice(0,2),zh:speakable(y.zh[0]||''),en:y.en}));
+  if(tab===4)return [];
+  const L=tab===1?(solo?[]:q):W.filter(x=>done(x)===(tab===3)).reverse();
+  return L.map(x=>({w:x.w,ipa:x.ipa,show:[((x.pos||'')+' '+x.zh).trim()],zh:speakable(x.zh),en:x.en}));
+}
+async function awake(on){
+  try{if(on){if(!lock&&navigator.wakeLock){const k=await navigator.wakeLock.request('screen');if(P&&P.on&&!lock){lock=k;k.addEventListener('release',()=>{if(lock===k)lock=null})}else k.release()}}
+    else if(lock){const k=lock;lock=null;await k.release()}}catch(e){}
+}
+// 念一段，念完回来；有的手机念完不吭声，所以另外掐个最长时间
+let speaking=null;
+const speak=(t,zh)=>new Promise(ok=>{
+  if(!t||!('speechSynthesis' in window))return setTimeout(ok,600);
+  const u=speaking=new SpeechSynthesisUtterance(t); let end=false;
+  const fin=()=>{if(!end){end=true;clearTimeout(k);ok()}}, k=setTimeout(fin,4000+t.length*(zh?450:220));
+  u.lang=zh?'zh-CN':'en-US'; u.rate=zh?1:.88;
+  const v=zh?speechSynthesis.getVoices().filter(v=>/^(zh|cmn)[-_](CN|Hans)/i.test(v.lang)):[voice()], s=zh?v.find(v=>/Tingting|Ting-Ting|婷婷|普通话/i.test(v.name))||v[0]:v[0]; if(s)u.voice=s;
+  u.onend=u.onerror=fin; speechSynthesis.speak(u);
+});
+const hush=()=>{if('speechSynthesis' in window)speechSynthesis.cancel()};
+async function run(){
+  // 每次开念都换一个号；暂停、翻页、关掉之后，旧的那一轮自己就停
+  const me=P.run=(P.run||0)+1, p=P, live=()=>P===p&&p.on&&p.run===me, nap=ms=>new Promise(r=>setTimeout(r,ms));
+  hush(); awake(true);
+  while(live()){
+    const x=p.L[p.i]; p.zh=false; stage();
+    await speak(x.w); if(!live())return;
+    await nap(700); if(!live())return;
+    p.zh=true; stage();
+    await speak(x.zh,true); if(!live())return;
+    await nap(ear.gap*1000); if(!live())return;
+    if(p.i+1>=p.L.length&&!ear.loop){p.on=false;p.i=0;p.over=true;awake(false);return stage()}
+    p.i=(p.i+1)%p.L.length;
+  }
+}
+function stop(){if(!P)return;P.on=false;P.run++;hush();awake(false)}
+function go(d){P.i=(P.i+d+P.L.length)%P.L.length;P.zh=false;P.over=false;if(P.on)run();else{P.zh=true;stage()}}
+function stage(){
+  const x=P.L[P.i], hid=P.zh||!P.on?'':' hid';
+  $('#pn').textContent=P.over?'听完一遍啦':`${P.i+1} / ${P.L.length}`;
+  $('#pd').innerHTML=`<strong lang="en">${esc(x.w)}</strong><span class="ipa">${x.ipa?`/${esc(x.ipa)}/`:''}</span>${x.show.map(z=>`<p class="zh${hid}">${esc(z).replace(/^([a-z]+\.) /,'<i>$1</i>')}</p>`).join('')}${x.en?`<p class="from" lang="en">${esc(x.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`:''}`;
+  $('#pp').textContent=P.on?'暂停':P.over?'再听一遍':'接着听';
+}
+function shutPlay(){stop();P=null;play.hidden=true;document.body.style.overflow='';$('#ear').focus({preventScroll:true})}
+$('#ear').onclick=()=>{
+  const L=playlist(); if(!L.length)return;
+  P={L,i:0,on:true,zh:false,run:0};
+  play.innerHTML=`<div class="pin"><div class="ptop"><span id="pn"></span><button id="px">收起</button></div><div class="disc" id="pd"></div>
+  <div class="ctl"><button id="pb">上一个</button><button class="yes" id="pp"></button><button id="pf">下一个</button></div>
+  <div class="opt"><span>隔</span>${[2,4,7].map(g=>`<button data-g="${g}">${g} 秒</button>`).join('')}<button class="lp" id="pl">循环</button></div></div>`;
+  const opts=()=>{play.querySelectorAll('[data-g]').forEach(b=>{const on=+b.dataset.g===ear.gap;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const l=$('#pl');l.classList.toggle('on',ear.loop);l.setAttribute('aria-pressed',ear.loop);l.textContent=ear.loop?'循环：开':'循环：关'};
+  play.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ear.gap=+b.dataset.g;saveEar();opts()});
+  $('#pl').onclick=()=>{ear.loop=!ear.loop;saveEar();opts()};
+  $('#px').onclick=shutPlay; $('#pb').onclick=()=>go(-1); $('#pf').onclick=()=>go(1);
+  $('#pp').onclick=()=>{if(P.on){stop();stage()}else{P.on=true;P.over=false;run()}};
+  opts(); play.hidden=false; document.body.style.overflow='hidden'; play.focus({preventScroll:true}); run();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)shutPlay()});
+// 锁屏或切走，手机会掐掉声音，就停在这个词，回来点「接着听」
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.on){stop();stage()}});
+
 // 每次都拿最新的词表，不吃缓存
 function load(first){
   const s=document.createElement('script'); s.src='words.js?t='+Date.now();
