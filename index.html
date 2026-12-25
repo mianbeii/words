@@ -167,6 +167,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 .disc .hid{visibility:hidden}
 .ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;margin-top:16px}
 .ctl button{height:60px;border-radius:30px;font-size:17px;font-weight:600;color:var(--soft);background:var(--card);box-shadow:0 8px 18px -10px rgba(168,67,44,.36)}
+.ctl.two{grid-template-columns:1fr 1.3fr}
+.disc .was{font-size:17px;color:var(--soft);margin:0 0 10px}
 .ctl .yes{background:linear-gradient(180deg,#BE4F37,#AE452D);color:#fff}
 .opt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:14px;font-size:15px;color:var(--soft)}
 .opt button{min-height:44px;padding:0 13px;border-radius:22px;font-size:15px;color:var(--soft)}
@@ -479,16 +481,16 @@ function form(){
 }
 // —— 连着听：念英文 → 念中文 → 停几秒 → 下一个。只念，不写学习记录 ——
 const EKEY='mianbei-words-ear-v1';
-let ear={gap:4,loop:true}; try{const e=JSON.parse(localStorage.getItem(EKEY))||{};ear={gap:[2,4,7].includes(e.gap)?e.gap:4,loop:e.loop!==false}}catch(e){}
+let ear={gap:4,loop:true,at:{}}; try{const e=JSON.parse(localStorage.getItem(EKEY))||{};ear={gap:[2,4,7].includes(e.gap)?e.gap:4,loop:e.loop!==false,at:e.at&&typeof e.at==='object'?e.at:{}}}catch(e){}
 const saveEar=()=>{try{localStorage.setItem(EKEY,JSON.stringify(ear))}catch(e){}};
 const play=$('#play'); let P=null, lock=null;
 // 念出来的中文：去掉词性和括号里的补充，太长的只念前三个意思
 const speakable=z=>z.replace(/^[a-z]+\.\s*/i,'').replace(/（[^）]*）|\([^)]*\)|\[[^\]]*\]|<[^>]*>/g,'').split(/[，,；;、]/).map(t=>t.trim()).filter(Boolean).slice(0,3).join('，');
 function playlist(){
-  if(tab===5)return [...book].reverse().map(y=>({w:y.w,ipa:y.ipa,show:y.zh.slice(0,2),zh:speakable(y.zh[0]||''),en:y.en}));
+  if(tab===5)return [...book].reverse().map(y=>({k:y.w,w:y.w,ipa:y.ipa,show:y.zh.slice(0,2),zh:speakable(y.zh[0]||''),en:y.en}));
   if(tab===4)return [];
   const L=tab===1?(solo?[]:q):W.filter(x=>done(x)===(tab===3)).reverse();
-  return L.map(x=>({w:x.w,ipa:x.ipa,show:[((x.pos||'')+' '+x.zh).trim()],zh:speakable(x.zh),en:x.en}));
+  return L.map(x=>({k:id(x),w:x.w,ipa:x.ipa,show:[((x.pos||'')+' '+x.zh).trim()],zh:speakable(x.zh),en:x.en}));
 }
 async function awake(on){
   try{if(on){if(!lock&&navigator.wakeLock){const k=await navigator.wakeLock.request('screen');if(P&&P.on&&!lock){lock=k;k.addEventListener('release',()=>{if(lock===k)lock=null})}else k.release()}}
@@ -522,16 +524,28 @@ async function run(){
 }
 function stop(){if(!P)return;P.on=false;P.run++;hush();awake(false)}
 function go(d){P.i=(P.i+d+P.L.length)%P.L.length;P.zh=false;P.over=false;if(P.on)run();else{P.zh=true;stage()}}
+// 每一栏各记各的：听到哪个、后面还有哪些。那个词要是已经学会拿走了，就从它后面第一个还在的接着
+const mind=()=>{ear.at[P.tab]=P.over?[]:P.L.slice(P.i).map(x=>x.k);saveEar()};
+const left=L=>{const a=ear.at[tab];if(!Array.isArray(a))return 0;for(const k of a){const i=L.findIndex(x=>x.k===k);if(i>=0)return i}return 0};
 function stage(){
+  mind();
   const x=P.L[P.i], hid=P.zh||!P.on?'':' hid';
   $('#pn').textContent=P.over?'听完一遍啦':`${P.i+1} / ${P.L.length}`;
   $('#pd').innerHTML=`<strong lang="en">${esc(x.w)}</strong><span class="ipa">${x.ipa?`/${esc(x.ipa)}/`:''}</span>${x.show.map(z=>`<p class="zh${hid}">${esc(z).replace(/^([a-z]+\.) /,'<i>$1</i>')}</p>`).join('')}${x.en?`<p class="from" lang="en">${esc(x.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`:''}`;
   $('#pp').textContent=P.on?'暂停':P.over?'再听一遍':'接着听';
 }
-function shutPlay(){stop();P=null;play.hidden=true;document.body.style.overflow='';$('#ear').focus({preventScroll:true})}
+function shutPlay(){stop();P=null;play.innerHTML='';play.hidden=true;document.body.style.overflow='';$('#ear').focus({preventScroll:true})}
 $('#ear').onclick=()=>{
   const L=playlist(); if(!L.length)return;
-  P={L,i:0,on:true,zh:false,run:0};
+  const i=left(L); document.body.style.overflow='hidden';
+  if(!i)return listen(L,0);
+  play.innerHTML=`<div class="pin"><div class="ptop"><span></span><button id="px">收起</button></div><div class="disc"><p class="was">上次听到</p><strong lang="en">${esc(L[i].w)}</strong><span class="ipa">${i+1} / ${L.length}</span></div>
+  <div class="ctl two"><button id="p0">从头听</button><button class="yes" id="p1">接着听</button></div></div>`;
+  $('#px').onclick=shutPlay; $('#p0').onclick=()=>listen(L,0); $('#p1').onclick=()=>listen(L,i);
+  play.hidden=false; play.focus({preventScroll:true});
+};
+function listen(L,i){
+  P={L,i,on:true,zh:false,run:0,tab};
   play.innerHTML=`<div class="pin"><div class="ptop"><span id="pn"></span><button id="px">收起</button></div><div class="disc" id="pd"></div>
   <div class="ctl"><button id="pb">上一个</button><button class="yes" id="pp"></button><button id="pf">下一个</button></div>
   <div class="opt"><span>隔</span>${[2,4,7].map(g=>`<button data-g="${g}">${g} 秒</button>`).join('')}<button class="lp" id="pl">循环</button></div></div>`;
@@ -540,9 +554,9 @@ $('#ear').onclick=()=>{
   $('#pl').onclick=()=>{ear.loop=!ear.loop;saveEar();opts()};
   $('#px').onclick=shutPlay; $('#pb').onclick=()=>go(-1); $('#pf').onclick=()=>go(1);
   $('#pp').onclick=()=>{if(P.on){stop();stage()}else{P.on=true;P.over=false;run()}};
-  opts(); play.hidden=false; document.body.style.overflow='hidden'; play.focus({preventScroll:true}); run();
-};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)shutPlay()});
+  opts(); play.hidden=false; play.scrollTop=0; play.focus({preventScroll:true}); run();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!play.hidden)shutPlay()});
 // 锁屏或切走，手机会掐掉声音，就停在这个词，回来点「接着听」
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.on){stop();stage()}});
 
