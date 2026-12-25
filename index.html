@@ -57,17 +57,17 @@ li .s.again{color:#8A5A00;font-weight:600}
 </head>
 <body>
 <div class="wrap">
-  <nav><button id="t1">学</button><button id="t2">全部单词</button><span id="cnt"></span></nav>
+  <nav><button id="t1">学</button><button id="t2">还在学</button><button id="t3">学会了</button><span id="cnt"></span></nav>
   <main id="m"></main>
 </div>
 <script>
-const KEY='mianbei-words-v1', GAP=[1,3,7,15,30], DAY=864e5;
+const KEY='mianbei-words-v1';
 let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const id=x=>x.id||x.w, $=s=>document.querySelector(s), m=$('#m');
 const plain=x=>x.en.replace(/\*\*/g,'');
-const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const done=x=>(st[id(x)]||{}).k==='ok';
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
 let W=[], q=[], open=false, solo=null, tab=1;
 
@@ -75,28 +75,26 @@ function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test
 function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=.88;speechSynthesis.speak(u)}
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 
-// 先是上次「再看看」的，再是新加的，最后是到日子该复习的
+// 先是上次「再看看」的，再是新加的；「学会了」的不再出来
 function build(){
-  const t=today(), a=[],n=[],r=[];
-  W.forEach(x=>{const s=st[id(x)]; if(!s)n.push(x); else if(s.k==='again')a.push(x); else if(s.due<=t)r.push(x)});
-  a.sort((x,y)=>st[id(x)].t-st[id(y)].t); r.sort((x,y)=>st[id(x)].due-st[id(y)].due);
+  const a=[],n=[];
+  W.forEach(x=>{if(done(x))return; (st[id(x)]?a:n).push(x)});
+  a.sort((x,y)=>st[id(x)].t-st[id(y)].t);
   n.sort((x,y)=>(y.d||'').localeCompare(x.d||''));
-  q=[...a,...n,...r];
+  q=[...a,...n];
 }
 function mark(x,ok){
-  const s=st[id(x)]||{n:0};
-  if(ok&&s.k==='ok'&&s.due>today()){} // 还没到复习日子，多看一遍不改日程
-  else if(ok){const n=Math.min((s.n||0)+1,GAP.length);st[id(x)]={k:'ok',n,due:today()+GAP[n-1]*DAY,t:Date.now()}}
-  else st[id(x)]={k:'again',n:0,t:Date.now()};
+  const back=solo?(done(x)?3:2):0;
+  st[id(x)]={k:ok?'ok':'again',t:Date.now()};
   save(); open=false;
-  if(solo){solo=null;tab=2;build();return draw()}
+  if(back){solo=null;tab=back;build();return draw()}
   q.shift(); if(!ok)q.push(x); draw();
 }
 function card(x){
   m.innerHTML=`<div class="card" id="c" tabindex="0"><p class="en" lang="en">${esc(x.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>
   <button class="say" id="s1" aria-label="念整句">${ICON}念一遍</button>
   ${open?`<div class="ans"><p class="cn">${esc(x.cn)}</p><div class="word"><strong lang="en">${esc(x.w)}</strong><span class="ipa">/${esc(x.ipa)}/</span><button class="say" id="s2" aria-label="念单词">${ICON}</button></div><p class="zh"><i>${esc(x.pos||'')}</i>${esc(x.zh)}</p>${x.note?`<p class="note">${esc(x.note)}</p>`:''}</div>`:'<p class="hint">先猜猜，点一下看意思</p>'}</div>
-  <div class="btns ${open?'':'hide'}"><button id="no">再看看</button><button class="yes" id="yes">记住了</button></div>`;
+  <div class="btns ${open?'':'hide'}"><button id="no">${done(x)?'放回去再学':'再看看'}</button><button class="yes" id="yes">学会了</button></div>`;
   $('#c').onclick=()=>{if(!open){open=true;draw()}};
   $('#c').onkeydown=e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')&&!open){e.preventDefault();open=true;draw()}};
   $('#s1').onclick=e=>{e.stopPropagation();say(plain(x))};
@@ -104,21 +102,23 @@ function card(x){
   $('#no').onclick=()=>mark(x,false); $('#yes').onclick=()=>mark(x,true);
 }
 function draw(){
-  $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':'';
-  if(tab===2){
-    $('#cnt').textContent=`共 ${W.length} 个`;
-    m.innerHTML='<ul>'+[...W].reverse().map((x,i)=>{const s=st[id(x)];return `<li><button data-i="${W.length-1-i}"><span><strong lang="en">${esc(x.w)}</strong><span class="ipa">/${esc(x.ipa)}/</span></span><span class="s ${s&&s.k==='again'?'again':''}">${!s?'新的':s.k==='again'?'再看看':'记住了'}</span><span class="z">${esc(x.zh)}</span></button></li>`}).join('')+'</ul>';
-    m.querySelectorAll('li button').forEach(b=>b.onclick=()=>{solo=W[b.dataset.i];tab=1;open=true;draw();scrollTo(0,0)});
+  $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':''; $('#t3').className=tab===3?'on':'';
+  if(tab>1){
+    const L=W.filter(x=>done(x)===(tab===3)).reverse();
+    $('#cnt').textContent=`${L.length} 个`;
+    if(!L.length){m.innerHTML=`<div class="end"><p>${tab===3?'点了「学会了」的词，会收到这里。':'这里空啦，等新词来。'}</p></div>`;return}
+    m.innerHTML='<ul>'+L.map((x,i)=>{const s=st[id(x)];return `<li><button data-i="${i}"><span><strong lang="en">${esc(x.w)}</strong><span class="ipa">/${esc(x.ipa)}/</span></span><span class="s ${s&&s.k==='again'?'again':''}">${!s?'新的':s.k==='again'?'再看看':''}</span><span class="z">${esc(x.zh)}</span></button></li>`}).join('')+'</ul>';
+    m.querySelectorAll('li button').forEach(b=>b.onclick=()=>{solo=L[b.dataset.i];tab=1;open=true;draw();scrollTo(0,0)});
     return;
   }
   if(solo){$('#cnt').textContent='';return card(solo)}
   $('#cnt').textContent=q.length?`还有 ${q.length} 个`:'';
   if(q.length)return card(q[0]);
-  m.innerHTML=`<div class="end"><h1>今天的看完啦</h1><p>记住的词过几天会再出来考你一次。</p>${W.length?'<button id="re">全部再过一遍</button>':''}</div>`;
-  if($('#re'))$('#re').onclick=()=>{q=[...W];open=false;draw()};
+  m.innerHTML='<div class="end"><h1>都学会啦</h1><p>等新词来。</p></div>';
 }
 $('#t1').onclick=()=>{tab=1;solo=null;open=false;build();draw()};
-$('#t2').onclick=()=>{tab=2;solo=null;draw()};
+$('#t2').onclick=()=>{tab=2;solo=null;open=false;draw()};
+$('#t3').onclick=()=>{tab=3;solo=null;open=false;draw()};
 // 每次都拿最新的词表，不吃缓存
 function load(first){
   const s=document.createElement('script'); s.src='words.js?t='+Date.now();
