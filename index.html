@@ -227,13 +227,26 @@ function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test
 function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=.88;speechSynthesis.speak(u)}
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 
-// 先是上次「再看看」的，再是新加的；「学会了」的不再出来
+// 学到哪张、后面怎么排，记在手机里：切走、关掉再回来，还是那一张
+const OKEY='mianbei-words-order-v1';
+let ord=null, qOpen=null; try{const o=JSON.parse(localStorage.getItem(OKEY));if(o&&Array.isArray(o.ids))ord=o}catch(e){}
+function keep(){
+  qOpen={id:id(q[0]),open}; const n={d:day(),ids:q.map(id)};
+  if(ord&&ord.d===n.d&&ord.ids.join('|')===n.ids.join('|'))return;
+  ord=n; try{localStorage.setItem(OKEY,JSON.stringify(ord))}catch(e){}
+}
+// 头一次：先是「再看看」的，再是新加的；「学会了」的不再出来。
+// 以后：停着的那张在最前，接着是新来的词，剩下的照原来的顺序；换了一天，「再看看」的往前排
 function build(){
   const a=[],n=[];
   W.forEach(x=>{if(done(x))return; (st[id(x)]?a:n).push(x)});
   a.sort((x,y)=>st[id(x)].t-st[id(y)].t);
   n.reverse().sort((x,y)=>(y.d||'').localeCompare(x.d||''));
   q=[...a,...n];
+  if(!ord)return;
+  const at=new Map(ord.ids.map((k,i)=>[k,i])), old=q.filter(x=>at.has(id(x))).sort((x,y)=>at.get(id(x))-at.get(id(y))), cur=old.slice(0,1);
+  const early=ord.d===day()?[]:a.filter(x=>at.has(id(x))&&!cur.includes(x)), fresh=q.filter(x=>!at.has(id(x)));
+  q=[...cur,...early,...fresh,...old.filter(x=>!cur.includes(x)&&!early.includes(x))];
 }
 function mark(x,ok){
   const back=solo?(done(x)?3:2):0;
@@ -380,10 +393,10 @@ function draw(){
   }
   if(solo){$('#cnt').textContent='';return card(solo)}
   $('#cnt').textContent=q.length?`还有 ${q.length} 个`:'';
-  if(q.length)return card(q[0]);
+  if(q.length){keep();return card(q[0])}
   m.innerHTML='<div class="end"><h1>都学会啦</h1><p>等新词来。</p></div>';
 }
-$('#t1').onclick=()=>{tab=1;solo=null;open=false;build();draw()};
+$('#t1').onclick=()=>{tab=1;solo=null;build();open=!!(q[0]&&qOpen&&qOpen.id===id(q[0])&&qOpen.open);draw()};
 $('#t2').onclick=()=>{tab=2;solo=null;open=false;draw()};
 $('#t3').onclick=()=>{tab=3;solo=null;open=false;draw()};
 $('#t5').onclick=()=>{tab=5;solo=null;open=false;draw();scrollTo(0,0)};
