@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,.card:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .wrap{max-width:480px;min-height:100dvh;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-nav{display:flex;gap:20px;align-items:baseline}
+nav{display:flex;gap:17px;white-space:nowrap;align-items:baseline}
 nav button{padding:8px 0;font-size:17px;color:var(--soft);border-bottom:3px solid transparent}
 nav button.on{color:var(--ink);font-weight:600;border-color:var(--sun)}
 nav span{margin-left:auto;font-size:14px;color:var(--soft)}
@@ -53,11 +53,31 @@ li strong{font-family:Georgia,serif;font-size:19px;margin-right:8px}
 li .z{grid-column:1;font-size:15px;color:var(--soft)}
 li .s{font-size:14px;color:var(--soft)}
 li .s.again{color:#8A5A00;font-weight:600}
+.mine{display:flex;gap:8px;margin:14px 0 0 -10px}
+.mine button{padding:8px 10px;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+form{background:var(--card);border-radius:20px;padding:20px 20px 22px}
+label{display:block;font-size:15px;font-weight:600;margin:18px 0 6px}
+label:first-child{margin-top:0}
+label small{font-weight:400;color:var(--soft);font-size:14px;margin-left:6px}
+input,textarea{width:100%;font:inherit;font-size:17px;color:inherit;background:var(--bg);border:1.5px solid transparent;border-radius:12px;padding:12px 13px;-webkit-appearance:none}
+textarea{resize:vertical;line-height:1.5;min-height:78px;display:block}
+input:focus,textarea:focus{outline:0;border-color:var(--blue);background:#fff}
+#fw,#fe{font-family:Georgia,serif;font-size:19px}
+.tip{font-size:14px;color:var(--soft);margin:7px 2px 0;line-height:1.5}
+.tip:empty{display:none}
+.tip.bad{color:#A3341F}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.pick:empty{display:none}
+.pick button{background:var(--bg);border-radius:12px;padding:9px 12px;font-size:15px;text-align:left;line-height:1.4}
+.pick button.on{background:var(--ink);color:#fff}
+.save{width:100%;background:var(--blue);color:#fff;border-radius:16px;height:54px;font-size:18px;font-weight:600;margin-top:22px}
+.bak{padding:18px 4px 0;font-size:15px;color:var(--soft);line-height:1.6}
+.bak button{color:var(--blue);text-decoration:underline;text-underline-offset:4px;padding:8px 14px 8px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav><button id="t1">学</button><button id="t2">还在学</button><button id="t3">学会了</button><span id="cnt"></span></nav>
+  <nav><button id="t1">学</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t4">加词</button><span id="cnt"></span></nav>
   <main id="m"></main>
 </div>
 <script>
@@ -65,11 +85,16 @@ const KEY='mianbei-words-v1';
 let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MKEY='mianbei-words-mine-v1';
+let mine=[]; try{mine=JSON.parse(localStorage.getItem(MKEY))||[]}catch(e){}
+const saveMine=()=>{try{localStorage.setItem(MKEY,JSON.stringify(mine));return true}catch(e){return false}};
+const merge=()=>{W=[...base,...mine]};
+const ipa=x=>x.ipa?`<span class="ipa">/${esc(x.ipa)}/</span>`:'';
 const id=x=>x.id||x.w, $=s=>document.querySelector(s), m=$('#m');
 const plain=x=>x.en.replace(/\*\*/g,'');
 const done=x=>(st[id(x)]||{}).k==='ok';
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
-let W=[], q=[], open=false, solo=null, tab=1;
+let W=[], base=[], edit=null, q=[], open=false, solo=null, tab=1;
 
 function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return v.find(v=>/Samantha|Ava|Allison|Google US/i.test(v.name))||v[0]}
 function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=.88;speechSynthesis.speak(u)}
@@ -80,7 +105,7 @@ function build(){
   const a=[],n=[];
   W.forEach(x=>{if(done(x))return; (st[id(x)]?a:n).push(x)});
   a.sort((x,y)=>st[id(x)].t-st[id(y)].t);
-  n.sort((x,y)=>(y.d||'').localeCompare(x.d||''));
+  n.reverse().sort((x,y)=>(y.d||'').localeCompare(x.d||''));
   q=[...a,...n];
 }
 function mark(x,ok){
@@ -93,21 +118,27 @@ function mark(x,ok){
 function card(x){
   m.innerHTML=`<div class="card" id="c" tabindex="0"><p class="en" lang="en">${esc(x.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>
   <button class="say" id="s1" aria-label="念整句">${ICON}念一遍</button>
-  ${open?`<div class="ans"><p class="cn">${esc(x.cn)}</p><div class="word"><strong lang="en">${esc(x.w)}</strong><span class="ipa">/${esc(x.ipa)}/</span><button class="say" id="s2" aria-label="念单词">${ICON}</button></div><p class="zh"><i>${esc(x.pos||'')}</i>${esc(x.zh)}</p>${x.note?`<p class="note">${esc(x.note)}</p>`:''}</div>`:'<p class="hint">先猜猜，点一下看意思</p>'}</div>
+  ${open?`<div class="ans">${x.cn?`<p class="cn">${esc(x.cn)}</p>`:''}<div class="word"><strong lang="en">${esc(x.w)}</strong>${ipa(x)}<button class="say" id="s2" aria-label="念单词">${ICON}</button></div><p class="zh"><i>${esc(x.pos||'')}</i>${esc(x.zh)}</p>${x.note?`<p class="note">${esc(x.note)}</p>`:''}${mine.includes(x)?'<div class="mine"><button id="ed">改一改</button><button id="rm">删掉</button></div>':''}</div>`:'<p class="hint">先猜猜，点一下看意思</p>'}</div>
   <div class="btns ${open?'':'hide'}"><button id="no">${done(x)?'放回去再学':'再看看'}</button><button class="yes" id="yes">学会了</button></div>`;
   $('#c').onclick=()=>{if(!open){open=true;draw()}};
   $('#c').onkeydown=e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')&&!open){e.preventDefault();open=true;draw()}};
   $('#s1').onclick=e=>{e.stopPropagation();say(plain(x))};
   if(open)$('#s2').onclick=e=>{e.stopPropagation();say(x.w)};
+  if($('#ed')){
+    $('#ed').onclick=e=>{e.stopPropagation();edit=x;solo=null;tab=4;draw();scrollTo(0,0)};
+    $('#rm').onclick=e=>{e.stopPropagation();if(!confirm(`删掉 ${x.w} 吗？删了就找不回来了。`))return;
+      mine=mine.filter(y=>y!==x);delete st[id(x)];saveMine();save();merge();if(solo){solo=null;tab=2}open=false;build();draw()};
+  }
   $('#no').onclick=()=>mark(x,false); $('#yes').onclick=()=>mark(x,true);
 }
 function draw(){
-  $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':''; $('#t3').className=tab===3?'on':'';
+  $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':''; $('#t3').className=tab===3?'on':''; $('#t4').className=tab===4?'on':'';
+  if(tab===4){$('#cnt').textContent='';return form()}
   if(tab>1){
     const L=W.filter(x=>done(x)===(tab===3)).reverse();
     $('#cnt').textContent=`${L.length} 个`;
     if(!L.length){m.innerHTML=`<div class="end"><p>${tab===3?'点了「学会了」的词，会收到这里。':'这里空啦，等新词来。'}</p></div>`;return}
-    m.innerHTML='<ul>'+L.map((x,i)=>{const s=st[id(x)];return `<li><button data-i="${i}"><span><strong lang="en">${esc(x.w)}</strong><span class="ipa">/${esc(x.ipa)}/</span></span><span class="s ${s&&s.k==='again'?'again':''}">${!s?'新的':s.k==='again'?'再看看':''}</span><span class="z">${esc(x.zh)}</span></button></li>`}).join('')+'</ul>';
+    m.innerHTML='<ul>'+L.map((x,i)=>{const s=st[id(x)];return `<li><button data-i="${i}"><span><strong lang="en">${esc(x.w)}</strong>${ipa(x)}</span><span class="s ${s&&s.k==='again'?'again':''}">${!s?'新的':s.k==='again'?'再看看':''}</span><span class="z">${esc(x.zh)}</span></button></li>`}).join('')+'</ul>';
     m.querySelectorAll('li button').forEach(b=>b.onclick=()=>{solo=L[b.dataset.i];tab=1;open=true;draw();scrollTo(0,0)});
     return;
   }
@@ -119,11 +150,86 @@ function draw(){
 $('#t1').onclick=()=>{tab=1;solo=null;open=false;build();draw()};
 $('#t2').onclick=()=>{tab=2;solo=null;open=false;draw()};
 $('#t3').onclick=()=>{tab=3;solo=null;open=false;draw()};
+$('#t4').onclick=()=>{tab=4;solo=null;edit=null;open=false;draw()};
+
+// —— 自己加词：查晃晃读书的词典，自动填音标和中文 ——
+let dict=null, dictP=null;
+const loadDict=()=>dictP||(dictP=fetch('/huanghuang-reader/dict.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>dict=j).catch(()=>{dictP=null}));
+const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;
+// 词典的音标是老写法，换成现在通用的符号
+function fixIpa(s){
+  s=(s||'').split(/[;；]/)[0].trim();
+  if(!s||/[\\^@?=\u4e00-\u9fff\[\]]/.test(s))return '';
+  return s.replace(/ә/g,'ə').replace(/є|ε/g,'ɛ').replace(/'|ˊ/g,'ˈ').replace(/,/g,'ˌ').replace(/:/g,'ː').replace(/g/g,'ɡ')
+    .replace(/ɒː/g,'ɔː').replace(/ɒi/g,'ɔi').replace(/əː/g,'ɜː').replace(/ɛə/g,'eə').replace(/ɔ(?![ːi])/g,'ɒ').replace(/əu/g,'əʊ')
+    .replace(/i(?!ː|$)/g,'ɪ').replace(/u(?!ː)/g,'ʊ').replace(/([aeɔ])i$/,'$1ɪ');
+}
+const POS={'a.':'adj.','ad.':'adv.','vt.':'v.','vi.':'v.'};
+function senses(t){
+  return (t||'').replace(/<[^>]*>/g,'').split('\n').filter(l=>l&&!/^\[/.test(l)).map(l=>{const k=l.match(/^([a-z]+\.)\s*(.+)$/);return k?{pos:POS[k[1]]||k[1],zh:k[2].split(/,\s*/).slice(0,4).join('，')}:{pos:'',zh:l}}).slice(0,5);
+}
+const stem=(t)=>{t=t.toLowerCase().replace(/’/g,"'");return [t,has(dict&&dict.i,t),has(dict&&dict.o,t)]};
+function bold(en,w){
+  en=en.trim().replace(/\s+/g,' '); if(/\*\*.+?\*\*/.test(en))return en;
+  en=en.replace(/\*/g,''); const lw=w.toLowerCase(), mineS=stem(w).filter(Boolean);
+  if(/\s/.test(w)){const i=en.toLowerCase().indexOf(lw);return i<0?null:en.slice(0,i)+'**'+en.slice(i,i+w.length)+'**'+en.slice(i+w.length)}
+  let hit=false; const out=en.replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g,t=>{if(hit||!stem(t).some(k=>k&&mineS.includes(k)))return t;hit=true;return '**'+t+'**'});
+  return hit?out:null;
+}
+function form(){
+  const x=edit||{};
+  m.innerHTML=`<form id="f" autocomplete="off"><label for="fw">单词</label><input id="fw" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(x.w||'')}"><p class="tip" id="tw"></p>
+  <label for="fi">音标<small>自动填，英式</small></label><input id="fi" class="ipa" value="${esc(x.ipa||'')}">
+  <label for="fz">意思</label><input id="fz" value="${esc(((x.pos||'')+' '+(x.zh||'')).trim())}"><div class="pick" id="pk"></div>
+  <label for="fe">英文句子<small>单词会自动标粗</small></label><textarea id="fe" lang="en" autocapitalize="sentences">${esc(x.en?plain(x):'')}</textarea><p class="tip bad" id="te" role="alert"></p>
+  <label for="fc">句子的中文<small>可以不写</small></label><textarea id="fc">${esc(x.cn||'')}</textarea>
+  <button class="save">${edit?'改好了':'加进去'}</button></form>
+  ${edit?'':`<div class="bak">自己加的词和学会的记录，都存在这个手机里。<br><button id="b1">复制一份备份</button><button id="b2">用备份恢复</button><p class="tip" id="tb" role="status"></p></div>`}`;
+  const fw=$('#fw'), tip=$('#tw'); let timer, seq=0;
+  async function look(){
+    const n=++seq; let w=fw.value.trim().toLowerCase(); $('#pk').innerHTML=''; tip.textContent=''; if(!w)return;
+    if(!dict){tip.textContent='头一次用，正在打开词典…';await loadDict();if(n!==seq||!fw.isConnected)return}
+    if(!dict){tip.textContent='词典没打开，音标和意思先自己填。';return}
+    let e=has(dict.d,w), from=''; const b=has(dict.i,w);
+    if(!e&&b){from=w;w=b;e=has(dict.d,w)}
+    if(!e){tip.textContent='词典里没有这个词，音标和意思自己填一下。';$('#fi').value='';$('#fz').value='';return}
+    tip.textContent=from?`${from} 的原形是 ${w}，保存时记成 ${w}`:W.some(y=>y.w.toLowerCase()===w)?'这个词已经有一张了，再加也可以。':'';
+    $('#fi').value=fixIpa(e[0]); const o=!from&&has(dict.o,w), S=[...senses(e[1]),...(o&&has(dict.d,o)?senses(dict.d[o][1]).slice(0,3).map(y=>({...y,zh:y.zh+`（${o} 的变形）`})):[])];
+    if(S[0])$('#fz').value=(S[0].pos+' '+S[0].zh).trim();
+    if(S.length>1){$('#pk').innerHTML=S.map((y,i)=>`<button type="button" class="${i?'':'on'}">${esc((y.pos+' '+y.zh).trim())}</button>`).join('');
+      const B=[...$('#pk').children];B.forEach((k,i)=>k.onclick=()=>{B.forEach(z=>z.className='');k.className='on';$('#fz').value=(S[i].pos+' '+S[i].zh).trim()})}
+  }
+  fw.oninput=()=>{clearTimeout(timer);timer=setTimeout(look,450)};
+  $('#f').onsubmit=async ev=>{
+    ev.preventDefault(); const err=t=>{$('#te').textContent=t}; err('');
+    let w=fw.value.trim(); if(!w){fw.focus();return err('单词还没写。')}
+    if(!dict)await loadDict();
+    if(dict&&!has(dict.d,w.toLowerCase())&&has(dict.i,w.toLowerCase()))w=has(dict.i,w.toLowerCase());
+    const z=$('#fz').value.trim(); if(!z){$('#fz').focus();return err('意思还没写。')}
+    if(!$('#fe').value.trim()){$('#fe').focus();return err('句子还没写。')}
+    const en=bold($('#fe').value,w); if(!en){$('#fe').focus();return err(`句子里没找到 ${w}。可以自己在那个词两边打上两个星号，像 **${w}** 这样。`)}
+    const k=z.match(/^([a-z]+\.)\s*(.+)$/), d=new Date(), two=v=>String(v).padStart(2,'0');
+    const o={w,ipa:$('#fi').value.trim().replace(/^[\/\[]+|[\/\]]+$/g,''),pos:k?k[1]:'',zh:k?k[2]:z,en,cn:$('#fc').value.trim(),
+      id:edit?edit.id:'me-'+Date.now(),d:edit?edit.d:`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`};
+    const old=mine; mine=edit?mine.map(y=>y===edit?o:y):[...mine,o];
+    if(!saveMine()){mine=old;return err('没存上，这个浏览器不让存东西，是不是开着无痕模式？')}
+    edit=null; merge(); build(); tab=2; draw(); scrollTo(0,0);
+  };
+  if(edit)return;
+  const tb=t=>{$('#tb').textContent=t};
+  $('#b1').onclick=async()=>{const t=JSON.stringify({words:1,st,mine});try{await navigator.clipboard.writeText(t);tb('复制好了，找个地方粘贴存着，比如备忘录。')}catch(e){prompt('全选复制这一段，存起来：',t)}};
+  $('#b2').onclick=()=>{const t=prompt('把备份的那段粘贴到这里：');if(!t)return;
+    try{const j=JSON.parse(t);if(j.words!==1||!Array.isArray(j.mine)||typeof j.st!=='object')throw 0;
+      const ok=j.mine.filter(y=>y&&typeof y.w==='string'&&typeof y.en==='string'&&y.id&&!mine.some(z=>z.id===y.id));
+      mine=[...mine,...ok];st={...j.st,...st};saveMine();save();merge();build();tb(`恢复好了，加回来 ${ok.length} 个自己加的词。`)}
+    catch(e){tb('这段不像备份，看看是不是没复制全。')}};
+  loadDict();
+}
 // 每次都拿最新的词表，不吃缓存
 function load(first){
   const s=document.createElement('script'); s.src='words.js?t='+Date.now();
-  s.onload=()=>{s.remove();const n=window.WORDS||[];if(first||n.length!==W.length){W=n;if(first||(!open&&!solo)){build();draw()}}};
-  s.onerror=()=>{s.remove();if(first)m.innerHTML='<div class="end"><h1>没连上网</h1><p>等有网了再刷新一下。</p></div>'};
+  s.onload=()=>{s.remove();const n=window.WORDS||[];if(first||n.length!==base.length){base=n;merge();if(tab!==4&&(first||(!open&&!solo))){build();draw()}}};
+  s.onerror=()=>{s.remove();if(first&&tab!==4)m.innerHTML='<div class="end"><h1>没连上网</h1><p>等有网了再刷新一下。</p></div>'};
   document.head.appendChild(s);
 }
 let last=Date.now();
