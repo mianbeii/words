@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="学单词">
 <meta name="theme-color" content="#FEF2E7">
-<link rel="preload" href="fonts/biaoti.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/biaoti.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="icon.png">
@@ -17,7 +17,7 @@
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:Biaoti;src:url(fonts/biaoti.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+4E0A,U+4E86,U+4F1A,U+52A0,U+5355,U+5566,U+5728,U+5B66,U+672C,U+6CA1,U+751F,U+7F51,U+8BCD,U+8FD8,U+8FDE,U+90FD}
+@font-face{font-family:Biaoti;src:url(fonts/biaoti.woff2?v=2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+4E0A,U+4E86,U+4F1A,U+52A0,U+5355,U+53E5,U+5566,U+5728,U+5B50,U+5B66,U+672C,U+6CA1,U+751F,U+7F51,U+8BCD,U+8FD8,U+8FDE,U+90FD}
 @font-face{font-family:Yinbiao;src:url(fonts/yinbiao.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{color-scheme:light;--card:#FFFBF7;--ink:#4A2A24;--soft:#7D4638;--line:#F2D8C9;--field:#FFF3EA;--edge:#DDB3A0;--word:#A8432C;--rose:#B4482F;--gold:#DDA85F;
   --en:Newsreader,Georgia,"Times New Roman",serif;--song:Biaoti,"Songti SC","Noto Serif CJK SC","Noto Serif SC",serif;
@@ -197,7 +197,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 <body>
 <div class="wrap">
   <header><p class="brand">学单词</p><span class="side"><span id="cnt"></span><button id="ear" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.4 1.7.9l11-7.4c.7-.4.7-1.4 0-1.8l-11-7.4C8 3.2 7 3.7 7 4.6z"/></svg>连着听</button></span></header>
-  <nav><button id="t1">学</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t5">生词本</button><button id="t4">加词</button></nav>
+  <nav><button id="t1">学句子</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t5">生词本</button><button id="t4">加词</button></nav>
   <main id="m"></main>
 </div>
 <div id="pop" role="dialog" aria-label="单词解释" aria-live="polite" tabindex="-1" hidden></div>
