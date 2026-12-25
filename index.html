@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="学单词">
+<meta name="theme-color" content="#E9F0F4">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>学单词</title>
+<style>
+:root{--bg:#E9F0F4;--card:#fff;--ink:#1F3347;--soft:#5F7486;--line:#D3DFE7;--blue:#1F5FA8;--sun:#F6C445}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:480px;min-height:100dvh;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+nav{display:flex;gap:20px;align-items:baseline}
+nav button{padding:8px 0;font-size:17px;color:var(--soft);border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);font-weight:600;border-color:var(--sun)}
+nav span{margin-left:auto;font-size:14px;color:var(--soft)}
+main{flex:1;display:flex;flex-direction:column;padding-top:16px}
+.card{flex:1;max-height:560px;background:var(--card);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;cursor:pointer;text-align:left}
+.en{font-family:Georgia,"Times New Roman",serif;font-size:29px;line-height:1.42;margin:0;color:#3D5163}
+.en b{color:var(--blue);font-weight:700}
+.say{align-self:flex-start;margin:16px 0 0 -8px;padding:8px;border-radius:12px;color:var(--soft);display:flex;gap:7px;align-items:center;font-size:15px}
+.say svg{width:23px;height:23px}
+.say:active{background:var(--bg)}
+.hint{margin:auto 0 0;color:var(--soft);font-size:15px;text-align:center}
+.ans{margin-top:14px;border-top:1px solid var(--line);padding-top:18px}
+.cn{font-size:17px;line-height:1.6;margin:0 0 20px}
+.word{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.word strong{font-family:Georgia,serif;font-size:25px;color:var(--blue)}
+.ipa{font-family:"Lucida Sans Unicode","Arial Unicode MS",system-ui,sans-serif;font-size:17px;color:var(--soft)}
+.word .say{margin:0}
+.zh{font-size:19px;font-weight:600;margin:6px 0 0}
+.zh i{font-weight:400;color:var(--soft);font-family:Georgia,serif;margin-right:8px}
+.note{font-size:15px;color:var(--soft);margin:8px 0 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;height:56px}
+.btns button{border-radius:16px;font-size:18px;font-weight:600;background:var(--card)}
+.btns .yes{background:var(--blue);color:#fff}
+.btns button:active{transform:scale(.98)}
+.hide{visibility:hidden}
+.end{margin:auto;text-align:center}
+.end h1{font-size:26px;margin:0 0 10px}
+.end p{color:var(--soft);line-height:1.7;margin:0 0 24px}
+.end button{background:var(--blue);color:#fff;border-radius:16px;padding:14px 26px;font-size:17px;font-weight:600}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:20px;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+li button{width:100%;text-align:left;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:baseline}
+li strong{font-family:Georgia,serif;font-size:19px;margin-right:8px}
+li .z{grid-column:1;font-size:15px;color:var(--soft)}
+li .s{font-size:14px;color:var(--soft)}
+li .s.again{color:#8A5A00;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><button id="t1">学</button><button id="t2">全部单词</button><span id="cnt"></span></nav>
+  <main id="m"></main>
+</div>
+<script>
+const KEY='mianbei-words-v1', GAP=[1,3,7,15,30], DAY=864e5;
+let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const id=x=>x.id||x.w, $=s=>document.querySelector(s), m=$('#m');
+const plain=x=>x.en.replace(/\*\*/g,'');
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
+let W=[], q=[], open=false, solo=null, tab=1;
+
+function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return v.find(v=>/Samantha|Ava|Allison|Google US/i.test(v.name))||v[0]}
+function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=.88;speechSynthesis.speak(u)}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+
+// 先是上次「再看看」的，再是新加的，最后是到日子该复习的
+function build(){
+  const t=today(), a=[],n=[],r=[];
+  W.forEach(x=>{const s=st[id(x)]; if(!s)n.push(x); else if(s.k==='again')a.push(x); else if(s.due<=t)r.push(x)});
+  a.sort((x,y)=>st[id(x)].t-st[id(y)].t); r.sort((x,y)=>st[id(x)].due-st[id(y)].due);
+  n.sort((x,y)=>(y.d||'').localeCompare(x.d||''));
+  q=[...a,...n,...r];
+}
+function mark(x,ok){
+  const s=st[id(x)]||{n:0};
+  if(ok&&s.k==='ok'&&s.due>today()){} // 还没到复习日子，多看一遍不改日程
+  else if(ok){const n=Math.min((s.n||0)+1,GAP.length);st[id(x)]={k:'ok',n,due:today()+GAP[n-1]*DAY,t:Date.now()}}
+  else st[id(x)]={k:'again',n:0,t:Date.now()};
+  save(); open=false;
+  if(solo){solo=null;tab=2;build();return draw()}
+  q.shift(); if(!ok)q.push(x); draw();
+}
+function card(x){
+  m.innerHTML=`<div class="card" id="c" tabindex="0"><p class="en" lang="en">${esc(x.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>
+  <button class="say" id="s1" aria-label="念整句">${ICON}念一遍</button>
+  ${open?`<div class="ans"><p class="cn">${esc(x.cn)}</p><div class="word"><strong lang="en">${esc(x.w)}</strong><span class="ipa">/${esc(x.ipa)}/</span><button class="say" id="s2" aria-label="念单词">${ICON}</button></div><p class="zh"><i>${esc(x.pos||'')}</i>${esc(x.zh)}</p>${x.note?`<p class="note">${esc(x.note)}</p>`:''}</div>`:'<p class="hint">先猜猜，点一下看意思</p>'}</div>
+  <div class="btns ${open?'':'hide'}"><button id="no">再看看</button><button class="yes" id="yes">记住了</button></div>`;
+  $('#c').onclick=()=>{if(!open){open=true;draw()}};
+  $('#c').onkeydown=e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')&&!open){e.preventDefault();open=true;draw()}};
+  $('#s1').onclick=e=>{e.stopPropagation();say(plain(x))};
+  if(open)$('#s2').onclick=e=>{e.stopPropagation();say(x.w)};
+  $('#no').onclick=()=>mark(x,false); $('#yes').onclick=()=>mark(x,true);
+}
+function draw(){
+  $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':'';
+  if(tab===2){
+    $('#cnt').textContent=`共 ${W.length} 个`;
+    m.innerHTML='<ul>'+[...W].reverse().map((x,i)=>{const s=st[id(x)];return `<li><button data-i="${W.length-1-i}"><span><strong lang="en">${esc(x.w)}</strong><span class="ipa">/${esc(x.ipa)}/</span></span><span class="s ${s&&s.k==='again'?'again':''}">${!s?'新的':s.k==='again'?'再看看':'记住了'}</span><span class="z">${esc(x.zh)}</span></button></li>`}).join('')+'</ul>';
+    m.querySelectorAll('li button').forEach(b=>b.onclick=()=>{solo=W[b.dataset.i];tab=1;open=true;draw();scrollTo(0,0)});
+    return;
+  }
+  if(solo){$('#cnt').textContent='';return card(solo)}
+  $('#cnt').textContent=q.length?`还有 ${q.length} 个`:'';
+  if(q.length)return card(q[0]);
+  m.innerHTML=`<div class="end"><h1>今天的看完啦</h1><p>记住的词过几天会再出来考你一次。</p>${W.length?'<button id="re">全部再过一遍</button>':''}</div>`;
+  if($('#re'))$('#re').onclick=()=>{q=[...W];open=false;draw()};
+}
+$('#t1').onclick=()=>{tab=1;solo=null;open=false;build();draw()};
+$('#t2').onclick=()=>{tab=2;solo=null;draw()};
+// 每次都拿最新的词表，不吃缓存
+function load(first){
+  const s=document.createElement('script'); s.src='words.js?t='+Date.now();
+  s.onload=()=>{s.remove();const n=window.WORDS||[];if(first||n.length!==W.length){W=n;if(first||(!open&&!solo)){build();draw()}}};
+  s.onerror=()=>{s.remove();if(first)m.innerHTML='<div class="end"><h1>没连上网</h1><p>等有网了再刷新一下。</p></div>'};
+  document.head.appendChild(s);
+}
+let last=Date.now();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>6e4){last=Date.now();load(false)}});
+load(true);
+</script>
+</body>
+</html>
