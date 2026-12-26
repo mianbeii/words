@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="学单词">
 <meta name="theme-color" content="#FEF2E7">
-<link rel="preload" href="fonts/biaoti.woff2?v=3" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/biaoti.woff2?v=4" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="icon.png">
@@ -17,7 +17,7 @@
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:Biaoti;src:url(fonts/biaoti.woff2?v=3) format("woff2");font-weight:600;font-display:swap;unicode-range:U+4E0A,U+4E86,U+4F1A,U+52A0,U+5355,U+53E5,U+5566,U+5728,U+5B50,U+5B66,U+672C,U+6CA1,U+751F,U+7F51,U+8868,U+8BCD,U+8FD8,U+8FDE,U+90FD}
+@font-face{font-family:Biaoti;src:url(fonts/biaoti.woff2?v=4) format("woff2");font-weight:600;font-display:swap;unicode-range:U+20,U+30,U+31,U+32,U+33,U+34,U+35,U+36,U+37,U+38,U+39,U+4E0A,U+4E86,U+4ECA,U+4F1A,U+52A0,U+5355,U+53E5,U+5566,U+5728,U+5929,U+5B50,U+5B66,U+5E74,U+65E5,U+65E9,U+6628,U+66F4,U+6708,U+672C,U+6BCF,U+6CA1,U+751F,U+7B2C,U+7EC4,U+7F51,U+8868,U+8BCD,U+8FD8,U+8FDE,U+90FD}
 @font-face{font-family:Yinbiao;src:url(fonts/yinbiao.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{color-scheme:light;--card:#FFFBF7;--ink:#4A2A24;--soft:#7D4638;--line:#F2D8C9;--field:#FFF3EA;--edge:#DDB3A0;--word:#A8432C;--rose:#B4482F;--gold:#DDA85F;
   --en:Newsreader,Georgia,"Times New Roman",serif;--song:Biaoti,"Songti SC","Noto Serif CJK SC","Noto Serif SC",serif;
@@ -31,18 +31,18 @@ body::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;left:0;
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,.card:focus-visible,.t:focus-visible,#pop:focus-visible{outline:2.5px solid var(--rose);outline-offset:2px}
 .wrap{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 12px}
+header{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 12px}
 .brand{font-family:var(--song);font-weight:600;font-size:27px;line-height:1.25;letter-spacing:.06em;margin:0}
-#cnt{font-size:15px;color:var(--soft)}
-nav{display:flex;gap:1px;padding:4px;border-radius:26px;background:rgba(255,251,247,.55);white-space:nowrap}
-nav button{flex:1 1 auto;height:44px;padding:0 5px;border-radius:22px;font-family:var(--song);font-weight:600;font-size:16px;color:var(--soft)}
-@media(max-width:379px){nav button{padding:0 1px;font-size:15px}}
-nav button.on{position:relative;color:var(--ink);background:var(--card);box-shadow:0 4px 12px -5px rgba(168,67,44,.35)}
-nav button.on::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--gold)}
+#cnt{font-size:15px;color:var(--soft);white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;padding:4px;border-radius:28px;background:rgba(255,251,247,.55);white-space:nowrap}
+nav button{height:54px;padding:1px 0 0;border-radius:24px;font-family:var(--song);font-weight:600;font-size:13px;line-height:17px;color:var(--soft)}
+nav svg{display:block;width:21px;height:21px;margin:0 auto 3px}
+nav button.on{color:var(--ink);background:var(--card);box-shadow:0 4px 12px -5px rgba(168,67,44,.35)}
+nav button.on svg{color:var(--word)}
 main{flex:1;display:flex;flex-direction:column;padding-top:14px}
 
 /* 学：卡片 */
-.card{position:relative;overflow:hidden;min-height:clamp(300px,calc(100vh - 236px),600px);min-height:clamp(300px,calc(100dvh - 236px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),600px);background:var(--card);border-radius:30px;box-shadow:var(--shade);padding:28px 24px 24px;display:flex;flex-direction:column;cursor:pointer;text-align:left}
+.card{position:relative;overflow:hidden;min-height:clamp(300px,calc(100vh - 246px),600px);min-height:clamp(300px,calc(100dvh - 246px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),600px);background:var(--card);border-radius:30px;box-shadow:var(--shade);padding:28px 24px 24px;display:flex;flex-direction:column;cursor:pointer;text-align:left}
 .card>*{position:relative;z-index:1}
 .card::after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:200px;background:var(--sun) center bottom/360px 200px no-repeat;pointer-events:none}
 .card.open::after{opacity:.38;transform:translateY(56px)}
@@ -107,17 +107,10 @@ main{flex:1;display:flex;flex-direction:column;padding-top:14px}
 ul{list-style:none;margin:0;padding:6px 0;background:var(--card);border-radius:28px;box-shadow:var(--shade);overflow:hidden}
 li+li{border-top:1px solid var(--line);margin:0 20px}
 li:first-child{margin:0 20px}
-li>button{width:100%;text-align:left;padding:15px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline}
-li>button>span:first-child{display:flex;flex-wrap:wrap;align-items:baseline}
-li>button:active strong{color:var(--word)}
 li strong{font-family:var(--en);font-weight:600;font-size:22px;margin-right:9px;overflow-wrap:anywhere}
-li .ipa{font-size:16px}
-li .z{grid-column:1;font-size:15px;line-height:1.5;color:var(--soft)}
-li .s{font-size:13px;line-height:1;padding:6px 10px;border-radius:13px;color:var(--soft);background:var(--field)}
-li .s:empty{display:none}
-li .s.again{color:#74470A;background:#FBE6BF;font-weight:600}
-
 .bookl li{padding:16px 0 10px}
+.bookl li{margin:0 20px}
+.bookl .ipa{font-size:16px}
 .bookl .word strong{font-size:25px;margin:0}
 .bookl .word .say{margin:-4px -11px -4px auto}
 .bookl .z{margin:4px 0 0;font-size:16px;color:var(--ink)}
@@ -125,36 +118,70 @@ li .s.again{color:#74470A;background:#FBE6BF;font-weight:600}
 .from{font-family:var(--en);font-size:17px;line-height:1.5;color:var(--soft);margin:9px 0 0;padding-left:12px;border-left:2px solid var(--gold);overflow-wrap:break-word}
 .from b{font-weight:600;color:var(--word)}
 li .out{display:block;width:fit-content;text-align:right;min-height:44px;margin:0 -12px 0 auto;padding:0 12px;font-size:14px;color:var(--soft)}
-.gone>:not(.out){opacity:.38}
+.bookl .gone>:not(.out){opacity:.38}
 li.gone .out{color:var(--word);font-weight:600}
 
+/* 一行一个词：每日学、学会了、词表都用它。左边点了念，右边是小圆钮 */
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;margin:0 18px;padding:9px 0}
+.rows .w{position:relative;display:block;width:100%;padding:3px 0;text-align:left}
+.rows .w strong{display:inline-block;max-width:100%;font-size:22px;line-height:1.3;margin:0 9px 0 0;color:var(--word)}
+.rows .ipa{display:inline-block;font-size:15px}
+.rows .z{display:inline;margin-right:9px;font-size:15px;line-height:1.55;color:var(--ink)}
+.rows .z i{font-family:var(--en);color:var(--soft);margin-right:5px}
+.rows .l{display:block}
+.rows .w:active strong{color:var(--rose)}
+.rows .w:active::before{content:"";position:absolute;z-index:-1;top:-4px;right:-6px;bottom:-4px;left:-10px;border-radius:16px;background:var(--field)}
+.rows li{position:relative;z-index:0}
+.two{display:flex;margin-right:-7px}
+.two button{width:52px;min-height:60px;padding:4px 0 2px;font-size:12px;line-height:15px;text-align:center;white-space:nowrap;color:var(--soft)}
+.two .c{display:block;width:36px;height:36px;margin:0 auto 4px;padding:8px;border-radius:18px;color:var(--soft);background:var(--field)}
+.two .c svg{display:block;width:20px;height:20px}
+.two button:active .c{transform:scale(.92)}
+.two .ok .c{color:var(--word);background:#FCDDCA}
+.two .bk.on .c{color:#74470A;background:#FBE6BF}
+.two .bk.on path{fill:#E0A54B}
+.s{display:inline-block;padding:4px 8px;border-radius:11px;font-size:12px;line-height:14px;vertical-align:1px;white-space:nowrap;color:var(--soft);background:var(--field)}
+.s.again{color:#74470A;background:#FBE6BF;font-weight:600}
+
+/* 每日学：一天一组 */
+.dh{display:flex;align-items:baseline;gap:9px;margin:20px 8px 9px;font-family:var(--song);font-weight:600;font-size:19px;line-height:1.3}
+.dh:first-child{margin-top:4px}
+.dh small{font-family:var(--hei);font-weight:400;font-size:14px;color:var(--soft)}
+
 /* 词表 */
-.lv{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.lv button{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;color:var(--soft);background:rgba(255,251,247,.6)}
-.lv button.on{background:var(--card);color:var(--word);font-weight:600;box-shadow:0 4px 12px -5px rgba(168,67,44,.35)}
-.lv .cv{margin-left:auto}
-.grp{position:relative;margin:0 0 12px}
-.grp select{width:100%;height:48px;padding:0 40px 0 18px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:0;border-radius:24px;box-shadow:0 4px 12px -5px rgba(168,67,44,.35);-webkit-appearance:none;appearance:none}
-.grp select:focus-visible{outline:2.5px solid var(--rose);outline-offset:2px}
-.grp::after{content:"";position:absolute;right:20px;top:17px;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-.bank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:10px 0}
-.bank .w{position:relative;width:100%;padding:3px 0;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
-.bank .w strong{font-size:21px;line-height:1.3;margin:0;color:var(--word)}
-.bank .w .ipa{font-size:15px}
-.bank .w::after{content:"";position:absolute;top:-7px;right:0;bottom:0;left:0}
-.bank .zz{display:block;width:100%;text-align:left;border-radius:8px}
-.bank .z{display:block;font-size:15px;line-height:1.5;color:var(--ink)}
-.bank .z i{font-family:var(--en);color:var(--soft);margin-right:6px}
-.bank .two{display:flex;gap:6px}
-.bank .two button{min-width:74px;min-height:44px;padding:0 10px;border-radius:22px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--field);color:var(--soft)}
-.bank .two .ok{background:#FCDDCA;color:#8E3A26}
-.bank .two .bk.on{color:#74470A;background:#FBE6BF}
-.bank .gone>div:first-child,.bank .gone .bk{opacity:.36}
-.bank .gone .ok{background:none;color:var(--word)}
-.cov li:not(.show) .zz{background:var(--field)}
+.lv{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 6px;margin:0 0 8px}
+.seg{display:flex;flex:1 0 100%;padding:3px;border-radius:23px;background:rgba(255,251,247,.55)}
+.seg button{position:relative;flex:1 1 0;min-width:0;min-height:38px;padding:0;white-space:nowrap;border-radius:19px;font-size:15px;color:var(--soft)}
+.seg button::after{content:"";position:absolute;top:-4px;right:0;bottom:-4px;left:0}
+.seg button.on{background:var(--card);color:var(--word);font-weight:600;box-shadow:0 4px 10px -5px rgba(168,67,44,.35)}
+.cv{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--soft);white-space:nowrap}
+.sw{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:#D9A591}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(74,42,36,.25)}
+.cv.on .sw{background:var(--rose)}
+.cv.on .sw::after{left:21px}
+.grp{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;height:60px;margin:0 0 14px;border-radius:26px;background:var(--card);box-shadow:0 6px 16px -8px rgba(168,67,44,.4)}
+.grp>button{color:var(--word);border-radius:26px}
+.grp>button svg{display:block;width:22px;height:22px;margin:0 auto}
+.grp>button:disabled{opacity:.28;cursor:default}
+.pickg{position:relative;padding:10px 0 0;text-align:center;border-radius:18px}
+.pickg:focus-within{outline:2.5px solid var(--rose);outline-offset:-4px}
+.pickg b{font-family:var(--song);font-weight:600;font-size:17px;line-height:24px}
+.pickg span{margin-left:8px;font-size:14px;color:var(--soft)}
+.pickg svg{width:14px;height:14px;margin-left:6px;vertical-align:-2px;color:var(--soft)}
+.pickg select{position:absolute;top:0;left:0;width:100%;height:100%;font:inherit;font-size:16px;border:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.bar{height:5px;max-width:176px;margin:6px auto 0;border-radius:3px;background:#FBE3D3;overflow:hidden}
+.bar i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,#E9B878,#D9795B)}
+.bank .zz{position:relative;display:block;max-width:100%;padding:0 0 2px;text-align:left;border-radius:12px}
+.bank .zz::after{content:"";position:absolute;top:0;right:0;bottom:-8px;left:0}
+.bank .z{display:inline-block;margin-right:11px}
+.bank .gone strong,.bank .gone .ipa,.bank .gone .z,.bank .gone .z i{color:#B7968A}
+.bank .gone .bk{opacity:.5}
+.bank .gone .ok{color:var(--word)}
+.bank .gone .ok .c{color:#fff;background:var(--rose)}
+.cov li:not(.show) .zz{min-width:112px;background:linear-gradient(90deg,#FBE0CF,#FFF0E4)}
 .cov li:not(.show) .zz>*{visibility:hidden}
-.allok{display:block;min-height:44px;margin:8px auto 0;padding:0 18px;font-size:15px;color:var(--soft)}
-@media(max-width:379px){.bank .two{flex-direction:column;gap:4px}}
+.allok{display:block;width:100%;min-height:50px;margin:16px 0 0;border:1.5px solid #DFA68C;border-radius:25px;font-size:16px;font-weight:600;color:var(--word);background:rgba(255,251,247,.5)}
+.allok+.btns{margin-top:12px}
 
 /* 加词 */
 form{background:var(--card);border-radius:28px;box-shadow:var(--shade);padding:24px 20px 22px}
@@ -181,7 +208,10 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 .side{display:flex;align-items:center;gap:10px}
 #ear{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border-radius:18px;font-size:15px;font-weight:600;color:var(--word);background:var(--card);box-shadow:0 4px 12px -5px rgba(168,67,44,.35);position:relative;white-space:nowrap}
 #ear::after{content:"";position:absolute;top:-5px;right:0;bottom:-5px;left:0}
-#ear[hidden],#play[hidden]{display:none}
+#ear[hidden],#play[hidden],#back[hidden]{display:none}
+#back{position:relative;height:36px;padding:0 15px 0 9px;border-radius:18px;display:flex;align-items:center;gap:3px;font-size:15px;font-weight:600;white-space:nowrap;color:var(--word);background:var(--card);box-shadow:0 4px 12px -5px rgba(168,67,44,.35)}
+#back::after{content:"";position:absolute;top:-5px;right:0;bottom:-5px;left:0}
+#back svg{width:18px;height:18px}
 #ear svg{width:15px;height:15px}
 #play{position:fixed;z-index:20;top:0;right:0;bottom:0;left:0;overflow:auto;background:radial-gradient(120% 46% at 50% 0%,#FFF7EE,rgba(255,247,238,0) 100%),linear-gradient(172deg,#FDE9DC 0%,#FBD8C8 46%,#F8CCC2 78%,#F8DEC9 100%)}
 #play:focus{outline:0}
@@ -214,6 +244,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
   .card.flip .ans>:nth-child(3){animation-delay:.13s}
   .card.flip .ans>:nth-child(n+4){animation-delay:.18s}
   .btns.flip button{animation:rise .4s .12s cubic-bezier(.2,.75,.25,1) both}
+  .bank strong,.bank .ipa,.bank .z,.two .c,.sw,.sw::after,.bar i{transition:color .25s,background-color .25s,left .2s,width .3s}
   #pop.in{animation:pop .2s cubic-bezier(.2,.8,.3,1) both}
 }
 @keyframes enter{from{opacity:0;transform:translateY(14px)}}
@@ -225,8 +256,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 </head>
 <body>
 <div class="wrap">
-  <header><p class="brand">学单词</p><span class="side"><span id="cnt"></span><button id="ear" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.4 1.7.9l11-7.4c.7-.4.7-1.4 0-1.8l-11-7.4C8 3.2 7 3.7 7 4.6z"/></svg>连着听</button></span></header>
-  <nav><button id="t1">学句子</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t6">词表</button><button id="t5">生词本</button><button id="t4">加词</button></nav>
+  <header><p class="brand">学单词</p><span class="side"><span id="cnt"></span><button id="ear" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.4 1.7.9l11-7.4c.7-.4.7-1.4 0-1.8l-11-7.4C8 3.2 7 3.7 7 4.6z"/></svg>连着听</button><button id="back" hidden></button></span></header>
+  <nav><button id="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6h15v10.5h-8L7.5 20v-3.5h-3z"/><path d="M8.5 10h7M8.5 13h4"/></svg>学句子</button><button id="t2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17.5h16M7 17.5a5 5 0 0 1 10 0M12 6.5V9M5.5 10l1.6 1.6M18.5 10l-1.6 1.6"/></svg>每日学</button><button id="t3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.3l2.5 2.5 4.7-5"/></svg>学会了</button><button id="t6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h10.5M9 12h10.5M9 17h10.5M5 7h.01M5 12h.01M5 17h.01"/></svg>词表</button><button id="t5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4.2L6 20V5.5a1 1 0 0 1 1-1z"/></svg>生词本</button><button id="t4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M8.5 12h7"/></svg>加词</button></nav>
   <main id="m"></main>
 </div>
 <div id="pop" role="dialog" aria-label="单词解释" aria-live="polite" tabindex="-1" hidden></div>
@@ -252,6 +283,8 @@ const plain=x=>x.en.replace(/\*\*/g,'');
 const done=x=>(st[id(x)]||{}).k==='ok';
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
 const NEXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const LINE=(d,w=1.8)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const OKAY=LINE('M5 12.6l4.6 4.6L19.2 7.4',2.4), UNDO=LINE('M8 5.5L4 9.5l4 4M4.5 9.5H14a5 5 0 0 1 0 10h-3.5',2), MARK=LINE('M7 4.5h10a1 1 0 0 1 1 1V20l-6-4.2L6 20V5.5a1 1 0 0 1 1-1z'), SENT=LINE('M4.5 6h15v10.5h-8L7.5 20v-3.5h-3zM8.5 10h7M8.5 13h4',1.7), PREV=LINE('M14.5 5.5L8 12l6.5 6.5',2.2), NEXTG=LINE('M9.5 5.5L16 12l-6.5 6.5',2.2), DOWN=LINE('M6 9.5l6 6 6-6',2.4);
 let W=[], base=[], edit=null, q=[], open=false, solo=null, tab=1, seen=null;
 
 function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return v.find(v=>/Samantha|Ava|Allison|Google US/i.test(v.name))||v[0]}
@@ -279,15 +312,22 @@ function build(){
   const early=ord.d===day()?[]:a.filter(x=>at.has(id(x))&&!cur.includes(x)), fresh=q.filter(x=>!at.has(id(x)));
   q=[...cur,...early,...fresh,...old.filter(x=>!cur.includes(x)&&!early.includes(x))];
 }
+// 从哪张单子点进来的：2 每日学，3 学会了，0 不是点进来的
+const home=()=>solo?(done(solo)?3:2):0;
+let wasAt=0;
+function goBack(){tab=home()||2;solo=null;open=false;draw();scrollTo(0,wasAt)}
 function mark(x,ok){
-  const back=solo?(done(x)?3:2):0;
+  const back=home();
   st[id(x)]={k:ok?'ok':'again',t:Date.now()};
   save(); open=false;
-  if(back){solo=null;tab=back;build();return draw()}
+  if(back){build();solo=null;tab=back;draw();return scrollTo(0,wasAt)}
   q.shift(); if(!ok)q.push(x); draw();
 }
 // 下一个：只翻页，不写任何记录。学的时候这张排到最后；从单子点进来的，翻到单子里的下一个
-const peers=()=>solo?W.filter(y=>done(y)===done(solo)).reverse():q;
+// 每日学按加进来的日子排，新的在前，没写日子的放最后；学会了照原来的顺序
+const dated=x=>/^\d{4}-\d\d-\d\d$/.test(x.d||'')?x.d:'';
+const listed=ok=>{const L=W.filter(x=>done(x)===ok).reverse();return ok?L:L.sort((x,y)=>dated(y).localeCompare(dated(x)))};
+const peers=()=>solo?listed(done(solo)):q;
 function next(){
   if(solo){const L=peers();solo=L[(L.indexOf(solo)+1)%L.length]}
   else{q.push(q.shift());open=false}
@@ -393,7 +433,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&at){const t=at;shut();t.focus({preventScroll:true})}});
 addEventListener('resize',shut);
-// —— 生词本：只是收藏，不进「学」，也不动「还在学」「学会了」 ——
+// —— 生词本：只是收藏，不进「学」，也不动「每日学」「学会了」 ——
 function shelf(){
   const n=()=>{$('#cnt').textContent=`${book.length} 个`}; n();
   if(!book.length){m.innerHTML='<div class="end"><p>点句子里不认识的词，再点「加入生词本」，<br>就会收到这里。</p></div>';return}
@@ -425,52 +465,67 @@ async function bankPage(){
   if(!bank){$('#cnt').textContent='';m.innerHTML='<div class="end"><p>正在打开词表…</p></div>';await loadBank();if(tab!==6)return;
     if(!bank){m.innerHTML='<div class="end"><p>词表没打开，等有网了再点一下「词表」。</p></div>';return}return draw()}
   const mem=nk.lv==='ok', lv=mem?null:bank.find(l=>l.k===nk.lv)||bank[0], has2=twice();
-  const top=`<div class="lv">${bank.map(l=>`<button data-l="${esc(l.k)}" class="${l===lv?'on':''}" aria-pressed="${l===lv}">${esc(l.n)}</button>`).join('')}<button data-l="ok" class="${mem?'on':''}" aria-pressed="${mem}">记住的</button><button class="cv ${nk.cov?'on':''}" id="cv" aria-pressed="${nk.cov}">盖住中文</button></div>`;
-  let L, g=0, n=0;
+  const top=`<div class="lv"><div class="seg">${bank.map(l=>`<button data-l="${esc(l.k)}" class="${l===lv?'on':''}" aria-pressed="${l===lv}">${esc(l.n)}</button>`).join('')}<button data-l="ok" class="${mem?'on':''}" aria-pressed="${mem}">记住的</button></div><button class="cv ${nk.cov?'on':''}" id="cv" role="switch" aria-checked="${nk.cov}">盖住中文<span class="sw"></span></button></div>`;
+  let L, g=0, n=0, sum=0;
   if(mem){const all=new Map(bank.flatMap(l=>l.w).map(x=>[x[0],x]));L=Object.keys(nk.ok).filter(w=>all.has(w)).sort((a,b)=>nk.ok[b]-nk.ok[a]).map(w=>all.get(w))}
   else{
     n=Math.ceil(lv.w.length/G); g=Math.max(0,Math.min(n-1,nk.at[lv.k]|0));
-    L=lv.w.slice(g*G,g*G+G).filter(x=>!known(x[0])&&!has2.has(x[0].toLowerCase()));
+    L=lv.w.slice(g*G,g*G+G).filter(x=>!has2.has(x[0].toLowerCase())); sum=L.length; L=L.filter(x=>!known(x[0]));
   }
   const rest=i=>lv.w.slice(i*G,i*G+G).filter(x=>!known(x[0])&&!has2.has(x[0].toLowerCase())).length;
-  here=L; const count=()=>{const k=L.filter(x=>known(x[0])===mem).length;$('#cnt').textContent=mem?`${k} 个`:`剩 ${k} 个`;$('#ear').hidden=!playlist().length;const o=m.querySelector('#gp');if(o)o.selectedOptions[0].textContent=`第 ${g+1} 组，${k?`剩 ${k} 个`:'清完了'}`};
-  m.innerHTML=top+(mem?'':`<div class="grp"><select id="gp" aria-label="选第几组">${Array.from({length:n},(_,i)=>{const k=rest(i);return `<option value="${i}"${i===g?' selected':''}>第 ${i+1} 组，${k?`剩 ${k} 个`:'清完了'}</option>`}).join('')}</select></div>`)
-    +(L.length?`<ul class="bank ${nk.cov?'cov':''}">`+L.map(x=>`<li><div><button class="w" aria-label="念 ${esc(x[0])}"><strong lang="en">${esc(x[0])}</strong>${ipa({ipa:x[1]})}</button><button class="zz">${lines(x[2])}</button></div><div class="two"><button class="ok"></button><button class="bk"></button></div></li>`).join('')+'</ul>'
+  here=L; const count=()=>{const k=L.filter(x=>known(x[0])===mem).length;$('#cnt').textContent=mem?`${k} 个`:`剩 ${k} 个`;$('#ear').hidden=!playlist().length;const o=m.querySelector('#gp');if(o)o.selectedOptions[0].textContent=`第 ${g+1} 组，${k?`剩 ${k} 个`:'清完了'}`;
+    if(o){$('#gn').textContent=k?`记住 ${sum-k} / ${sum}`:'清完了';$('#gw').style.width=(sum?(sum-k)/sum*100:100)+'%'}};
+  m.innerHTML=top+(mem?'':`<div class="grp"><button id="ga" aria-label="上一组"${g?'':' disabled'}>${PREV}</button><div class="pickg"><b>第 ${g+1} 组</b><span id="gn"></span>${DOWN}<div class="bar"><i id="gw"></i></div><select id="gp" aria-label="选第几组">${Array.from({length:n},(_,i)=>{const k=rest(i);return `<option value="${i}"${i===g?' selected':''}>第 ${i+1} 组，${k?`剩 ${k} 个`:'清完了'}</option>`}).join('')}</select></div><button id="gz" aria-label="下一组"${g+1<n?'':' disabled'}>${NEXTG}</button></div>`)
+    +(L.length?`<ul class="rows bank ${nk.cov?'cov':''}">`+L.map(x=>`<li><div><button class="w" aria-label="念 ${esc(x[0])}"><strong lang="en">${esc(x[0])}</strong>${ipa({ipa:x[1]})}</button><button class="zz">${lines(x[2])}</button></div><div class="two"><button class="ok"><span class="c">${mem?UNDO:OKAY}</span><span class="n"></span></button><button class="bk"><span class="c">${MARK}</span><span class="n"></span></button></div></li>`).join('')+'</ul>'
       :`<div class="end"><p>${mem?'点了「记住了」的词，会收到这里。':g+1<n?'这一组清完啦，去下一组吧。':'这一组清完啦。'}</p></div>`)
     +(mem?'':`${L.length?'<button class="allok" id="al"></button>':''}<div class="btns">${g?'<button id="gb">上一组</button>':''}${g+1<n?`<button class="yes" id="gf">下一组</button>`:''}</div>`);
   // 点「记住了」先变淡留在原地，点错了能放回来；翻到别的组再回来，就收走了
   const li=[...m.querySelectorAll('.bank li')], al=$('#al'), left=()=>L.filter(x=>!known(x[0]));
-  const paint=i=>{const k=known(L[i][0]);li[i].classList.toggle('gone',k!==mem);li[i].querySelector('.ok').textContent=k?'放回来':mem?'✓ 放回了':'记住了'};
+  const paint=i=>{const k=known(L[i][0]);li[i].classList.toggle('gone',k!==mem);li[i].querySelector('.ok .n').textContent=k?'放回来':mem?'放回了':'记住了';if(mem)li[i].querySelector('.ok .c').innerHTML=k?UNDO:OKAY};
   const all=()=>{L.forEach((x,i)=>paint(i));if(al)al.textContent=left().length?'这一组全都记住了':'全放回来';count()};
   const put=f=>{const old=nk.ok;nk.ok={...old};f();if(saveBank())return true;nk.ok=old;alert('没存上，这个浏览器不让存东西，是不是开着无痕模式？');return false};
   li.forEach((el,i)=>{const x=L[i];
     el.querySelector('.w').onclick=()=>say(x[0]);
-    el.querySelector('.zz').onclick=()=>{if(nk.cov)el.classList.toggle('show')};
+    el.querySelector('.zz').onclick=()=>{if(nk.cov)el.classList.toggle('show');else say(x[0])};
     el.querySelector('.ok').onclick=()=>{put(()=>{if(known(x[0]))delete nk.ok[x[0]];else nk.ok[x[0]]=Date.now()});all()};
-    const b=el.querySelector('.bk'), f=()=>{const on=inBook(x[0])>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 已加':'加生词本'}; f();
+    const b=el.querySelector('.bk'), f=()=>{const on=inBook(x[0])>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('.n').textContent=on?'已加入':'加生词本'}; f();
     b.onclick=()=>{const old=book,k=inBook(x[0]);book=k<0?[...book,{w:x[0],ipa:x[1],zh:x[2].split('\n'),en:'',d:day()}]:book.filter((y,j)=>j!==k);if(!saveBook()){book=old;alert('没存上，这个浏览器不让存东西，是不是开着无痕模式？')}f()};
   });
   if(al)al.onclick=()=>{const a=left();put(()=>{if(a.length)a.forEach(x=>nk.ok[x[0]]=Date.now());else L.forEach(x=>delete nk.ok[x[0]])});all()};
   all();
   const to=i=>{nk.at={...nk.at,[lv.k]:i};saveBank();draw();scrollTo(0,0)};
   m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{nk.lv=b.dataset.l;saveBank();draw();scrollTo(0,0)});
-  $('#cv').onclick=()=>{nk.cov=!nk.cov;saveBank();const u=m.querySelector('.bank');if(u)u.classList.toggle('cov',nk.cov);li.forEach(e=>e.classList.remove('show'));$('#cv').classList.toggle('on',nk.cov);$('#cv').setAttribute('aria-pressed',nk.cov)};
+  $('#cv').onclick=()=>{nk.cov=!nk.cov;saveBank();const u=m.querySelector('.bank');if(u)u.classList.toggle('cov',nk.cov);li.forEach(e=>e.classList.remove('show'));$('#cv').classList.toggle('on',nk.cov);$('#cv').setAttribute('aria-checked',nk.cov)};
   if($('#gp'))$('#gp').onchange=e=>to(+e.target.value);
+  if($('#ga')){$('#ga').onclick=()=>to(g-1);$('#gz').onclick=()=>to(g+1)}
   if($('#gb'))$('#gb').onclick=()=>to(g-1);
   if($('#gf'))$('#gf').onclick=()=>to(g+1);
 }
+// 今天、昨天，再往前写日子和星期几
+let shown='';
+function dayName(d){
+  if(!d)return ['更早',''];
+  const now=day(), [y,mo,da]=d.split('-').map(Number), t=`${mo} 月 ${da} 日`, n=Math.round((Date.parse(now)-Date.parse(d))/864e5);
+  return n===0?['今天',t]:n===1?['昨天',t]:[(d.slice(0,4)===now.slice(0,4)?'':`${y} 年 `)+t,'周'+'日一二三四五六'[new Date(y,mo-1,da).getDay()]];
+}
 function draw(){
   shut(); if(tab!==6)here=[]; $('#t6').className=tab===6?'on':''; $('#ear').hidden=!playlist().length; $('#t5').className=tab===5?'on':'';
-  $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':''; $('#t3').className=tab===3?'on':''; $('#t4').className=tab===4?'on':'';
+  const src=tab===1&&home(), lit=src||tab; $('#t1').className=lit===1?'on':''; $('#t2').className=lit===2?'on':''; $('#t3').className=lit===3?'on':'';
+  $('#back').hidden=!src; if(src)$('#back').innerHTML=PREV+(src===3?'学会了':'每日学'); $('#t4').className=tab===4?'on':'';
   if(tab===4){$('#cnt').textContent='';return form()}
   if(tab===5)return shelf();
   if(tab===6)return bankPage();
   if(tab>1){
-    const L=W.filter(x=>done(x)===(tab===3)).reverse();
+    const L=listed(tab===3);
     $('#cnt').textContent=`${L.length} 个`;
     if(!L.length){m.innerHTML=`<div class="end"><p>${tab===3?'点了「学会了」的词，会收到这里。':'这里空啦，等新词来。'}</p></div>`;return}
-    m.innerHTML='<ul>'+L.map((x,i)=>{const s=st[id(x)];return `<li><button data-i="${i}"><span><strong lang="en">${esc(x.w)}</strong>${ipa(x)}</span><span class="s ${s&&s.k==='again'?'again':''}">${!s?'新的':s.k==='again'?'再看看':''}</span><span class="z">${esc(x.zh)}</span></button></li>`}).join('')+'</ul>';
-    m.querySelectorAll('li button').forEach(b=>b.onclick=()=>{solo=L[b.dataset.i];tab=1;open=true;draw();scrollTo(0,0)});
+    // 点一行念单词；旁边「看句子」才翻开那张句子卡
+    const row=x=>{const s=st[id(x)];return `<li><button class="w" aria-label="念 ${esc(x.w)}"><span class="l"><strong lang="en">${esc(x.w)}</strong>${ipa(x)}</span><span class="z">${x.pos?`<i>${esc(x.pos)}</i>`:''}${esc(x.zh)}</span>${!s?'<span class="s">新的</span>':s.k==='again'?'<span class="s again">再看看</span>':''}</button><div class="two"><button class="see"><span class="c">${SENT}</span>看句子</button></div></li>`};
+    if(tab===3)m.innerHTML=`<ul class="rows">${L.map(row).join('')}</ul>`;
+    else{const G=new Map();L.forEach(x=>{const d=dated(x);G.has(d)?G.get(d).push(x):G.set(d,[x])});shown=day();
+      m.innerHTML=[...G].map(([d,g])=>{const [a,b]=dayName(d);return `<h2 class="dh">${a}<small>${b?b+' · ':''}${g.length} 个</small></h2><ul class="rows">${g.map(row).join('')}</ul>`}).join('')}
+    m.querySelectorAll('.rows li').forEach((li,i)=>{li.querySelector('.w').onclick=()=>say(L[i].w);
+      li.querySelector('.see').onclick=()=>{wasAt=scrollY;solo=L[i];tab=1;open=true;draw();scrollTo(0,0)}});
     return;
   }
   if(solo){$('#cnt').textContent='';return card(solo)}
@@ -479,6 +534,7 @@ function draw(){
   m.innerHTML='<div class="end"><h1>都学会啦</h1><p>等新词来。</p></div>';
 }
 $('#t1').onclick=()=>{tab=1;solo=null;build();open=!!(q[0]&&qOpen&&qOpen.id===id(q[0])&&qOpen.open);draw()};
+$('#back').onclick=goBack;
 $('#t2').onclick=()=>{tab=2;solo=null;open=false;draw()};
 $('#t3').onclick=()=>{tab=3;solo=null;open=false;draw()};
 $('#t5').onclick=()=>{tab=5;solo=null;open=false;draw();scrollTo(0,0)};
@@ -572,7 +628,7 @@ function playlist(){
   if(tab===4)return [];
   // 词表：放这一组里还没记住的；在「记住的」里就放记住的
   if(tab===6)return here.filter(x=>known(x[0])===(nk.lv==='ok')).map(x=>({k:x[0],w:x[0],ipa:x[1],show:x[2].split('\n'),zh:x[2].split('\n').map(speakable).join('，'),en:''}));
-  const L=tab===1?(solo?[]:q):W.filter(x=>done(x)===(tab===3)).reverse();
+  const L=tab===1?(solo?[]:q):listed(tab===3);
   return L.map(x=>({k:id(x),w:x.w,ipa:x.ipa,show:[((x.pos||'')+' '+x.zh).trim()],zh:speakable(x.zh),en:x.en}));
 }
 async function awake(on){
@@ -651,7 +707,7 @@ function load(first){
   document.head.appendChild(s);
 }
 let last=Date.now();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>6e4){last=Date.now();load(false)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab===2&&shown!==day())draw();if(!document.hidden&&Date.now()-last>6e4){last=Date.now();load(false)}});
 load(true);
 </script>
 </body>
