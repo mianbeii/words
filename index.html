@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="学单词">
 <meta name="theme-color" content="#FEF2E7">
-<link rel="preload" href="fonts/biaoti.woff2?v=2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/biaoti.woff2?v=3" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="icon.png">
@@ -17,7 +17,7 @@
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:Biaoti;src:url(fonts/biaoti.woff2?v=2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+4E0A,U+4E86,U+4F1A,U+52A0,U+5355,U+53E5,U+5566,U+5728,U+5B50,U+5B66,U+672C,U+6CA1,U+751F,U+7F51,U+8BCD,U+8FD8,U+8FDE,U+90FD}
+@font-face{font-family:Biaoti;src:url(fonts/biaoti.woff2?v=3) format("woff2");font-weight:600;font-display:swap;unicode-range:U+4E0A,U+4E86,U+4F1A,U+52A0,U+5355,U+53E5,U+5566,U+5728,U+5B50,U+5B66,U+672C,U+6CA1,U+751F,U+7F51,U+8868,U+8BCD,U+8FD8,U+8FDE,U+90FD}
 @font-face{font-family:Yinbiao;src:url(fonts/yinbiao.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{color-scheme:light;--card:#FFFBF7;--ink:#4A2A24;--soft:#7D4638;--line:#F2D8C9;--field:#FFF3EA;--edge:#DDB3A0;--word:#A8432C;--rose:#B4482F;--gold:#DDA85F;
   --en:Newsreader,Georgia,"Times New Roman",serif;--song:Biaoti,"Songti SC","Noto Serif CJK SC","Noto Serif SC",serif;
@@ -36,6 +36,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;padding:2
 #cnt{font-size:15px;color:var(--soft)}
 nav{display:flex;gap:1px;padding:4px;border-radius:26px;background:rgba(255,251,247,.55);white-space:nowrap}
 nav button{flex:1 1 auto;height:44px;padding:0 5px;border-radius:22px;font-family:var(--song);font-weight:600;font-size:16px;color:var(--soft)}
+@media(max-width:379px){nav button{padding:0 1px;font-size:15px}}
 nav button.on{position:relative;color:var(--ink);background:var(--card);box-shadow:0 4px 12px -5px rgba(168,67,44,.35)}
 nav button.on::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--gold)}
 main{flex:1;display:flex;flex-direction:column;padding-top:14px}
@@ -127,6 +128,34 @@ li .out{display:block;width:fit-content;text-align:right;min-height:44px;margin:
 .gone>:not(.out){opacity:.38}
 li.gone .out{color:var(--word);font-weight:600}
 
+/* 词表 */
+.lv{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.lv button{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;color:var(--soft);background:rgba(255,251,247,.6)}
+.lv button.on{background:var(--card);color:var(--word);font-weight:600;box-shadow:0 4px 12px -5px rgba(168,67,44,.35)}
+.lv .cv{margin-left:auto}
+.grp{position:relative;margin:0 0 12px}
+.grp select{width:100%;height:48px;padding:0 40px 0 18px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:0;border-radius:24px;box-shadow:0 4px 12px -5px rgba(168,67,44,.35);-webkit-appearance:none;appearance:none}
+.grp select:focus-visible{outline:2.5px solid var(--rose);outline-offset:2px}
+.grp::after{content:"";position:absolute;right:20px;top:17px;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.bank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:10px 0}
+.bank .w{position:relative;width:100%;padding:3px 0;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
+.bank .w strong{font-size:21px;line-height:1.3;margin:0;color:var(--word)}
+.bank .w .ipa{font-size:15px}
+.bank .w::after{content:"";position:absolute;top:-7px;right:0;bottom:0;left:0}
+.bank .zz{display:block;width:100%;text-align:left;border-radius:8px}
+.bank .z{display:block;font-size:15px;line-height:1.5;color:var(--ink)}
+.bank .z i{font-family:var(--en);color:var(--soft);margin-right:6px}
+.bank .two{display:flex;gap:6px}
+.bank .two button{min-width:74px;min-height:44px;padding:0 10px;border-radius:22px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--field);color:var(--soft)}
+.bank .two .ok{background:#FCDDCA;color:#8E3A26}
+.bank .two .bk.on{color:#74470A;background:#FBE6BF}
+.bank .gone>div:first-child,.bank .gone .bk{opacity:.36}
+.bank .gone .ok{background:none;color:var(--word)}
+.cov li:not(.show) .zz{background:var(--field)}
+.cov li:not(.show) .zz>*{visibility:hidden}
+.allok{display:block;min-height:44px;margin:8px auto 0;padding:0 18px;font-size:15px;color:var(--soft)}
+@media(max-width:379px){.bank .two{flex-direction:column;gap:4px}}
+
 /* 加词 */
 form{background:var(--card);border-radius:28px;box-shadow:var(--shade);padding:24px 20px 22px}
 label{display:block;font-size:15px;font-weight:600;margin:18px 0 7px 2px}
@@ -197,7 +226,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 <body>
 <div class="wrap">
   <header><p class="brand">学单词</p><span class="side"><span id="cnt"></span><button id="ear" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.4 1.7.9l11-7.4c.7-.4.7-1.4 0-1.8l-11-7.4C8 3.2 7 3.7 7 4.6z"/></svg>连着听</button></span></header>
-  <nav><button id="t1">学句子</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t5">生词本</button><button id="t4">加词</button></nav>
+  <nav><button id="t1">学句子</button><button id="t2">还在学</button><button id="t3">学会了</button><button id="t6">词表</button><button id="t5">生词本</button><button id="t4">加词</button></nav>
   <main id="m"></main>
 </div>
 <div id="pop" role="dialog" aria-label="单词解释" aria-live="polite" tabindex="-1" hidden></div>
@@ -380,11 +409,62 @@ function shelf(){
       li.classList.toggle('gone',was>=0);b.textContent=was>=0?'放回去':'移除';n()};
   });
 }
+// —— 词表：一级一级的，50 个一组。「记住了」单独记，不动学句子那边的记录 ——
+const NKEY='mianbei-words-bank-v1', G=50;
+let nk={lv:'',at:{},cov:false,ok:{}};
+const okBank=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of Object.keys(o))if(typeof o[k]==='number')r[k]=o[k];return r};
+try{const o=JSON.parse(localStorage.getItem(NKEY))||{};nk={lv:String(o.lv||''),at:o.at&&typeof o.at==='object'?o.at:{},cov:!!o.cov,ok:okBank(o.ok)}}catch(e){}
+const saveBank=()=>{try{localStorage.setItem(NKEY,JSON.stringify(nk));return true}catch(e){return false}};
+const known=w=>Object.prototype.hasOwnProperty.call(nk.ok,w);
+let bank=null, bankP=null, here=[];
+const loadBank=()=>bankP||(bankP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='bank.js?t='+Date.now();s.onload=()=>{s.remove();Array.isArray(window.BANK)&&BANK.length?ok(bank=BANK):no()};s.onerror=()=>{s.remove();no()};document.head.appendChild(s)}).catch(()=>{bankP=null}));
+// 学句子那边已经有的词，这里不再出
+const twice=()=>new Set(W.map(x=>x.w.toLowerCase()));
+const lines=z=>z.split('\n').map(t=>`<span class="z">${esc(t).replace(/^([a-z]+\.) /,'<i>$1</i>')}</span>`).join('');
+async function bankPage(){
+  if(!bank){$('#cnt').textContent='';m.innerHTML='<div class="end"><p>正在打开词表…</p></div>';await loadBank();if(tab!==6)return;
+    if(!bank){m.innerHTML='<div class="end"><p>词表没打开，等有网了再点一下「词表」。</p></div>';return}return draw()}
+  const mem=nk.lv==='ok', lv=mem?null:bank.find(l=>l.k===nk.lv)||bank[0], has2=twice();
+  const top=`<div class="lv">${bank.map(l=>`<button data-l="${esc(l.k)}" class="${l===lv?'on':''}" aria-pressed="${l===lv}">${esc(l.n)}</button>`).join('')}<button data-l="ok" class="${mem?'on':''}" aria-pressed="${mem}">记住的</button><button class="cv ${nk.cov?'on':''}" id="cv" aria-pressed="${nk.cov}">盖住中文</button></div>`;
+  let L, g=0, n=0;
+  if(mem){const all=new Map(bank.flatMap(l=>l.w).map(x=>[x[0],x]));L=Object.keys(nk.ok).filter(w=>all.has(w)).sort((a,b)=>nk.ok[b]-nk.ok[a]).map(w=>all.get(w))}
+  else{
+    n=Math.ceil(lv.w.length/G); g=Math.max(0,Math.min(n-1,nk.at[lv.k]|0));
+    L=lv.w.slice(g*G,g*G+G).filter(x=>!known(x[0])&&!has2.has(x[0].toLowerCase()));
+  }
+  const rest=i=>lv.w.slice(i*G,i*G+G).filter(x=>!known(x[0])&&!has2.has(x[0].toLowerCase())).length;
+  here=L; const count=()=>{const k=L.filter(x=>known(x[0])===mem).length;$('#cnt').textContent=mem?`${k} 个`:`剩 ${k} 个`;$('#ear').hidden=!playlist().length;const o=m.querySelector('#gp');if(o)o.selectedOptions[0].textContent=`第 ${g+1} 组，${k?`剩 ${k} 个`:'清完了'}`};
+  m.innerHTML=top+(mem?'':`<div class="grp"><select id="gp" aria-label="选第几组">${Array.from({length:n},(_,i)=>{const k=rest(i);return `<option value="${i}"${i===g?' selected':''}>第 ${i+1} 组，${k?`剩 ${k} 个`:'清完了'}</option>`}).join('')}</select></div>`)
+    +(L.length?`<ul class="bank ${nk.cov?'cov':''}">`+L.map(x=>`<li><div><button class="w" aria-label="念 ${esc(x[0])}"><strong lang="en">${esc(x[0])}</strong>${ipa({ipa:x[1]})}</button><button class="zz">${lines(x[2])}</button></div><div class="two"><button class="ok"></button><button class="bk"></button></div></li>`).join('')+'</ul>'
+      :`<div class="end"><p>${mem?'点了「记住了」的词，会收到这里。':g+1<n?'这一组清完啦，去下一组吧。':'这一组清完啦。'}</p></div>`)
+    +(mem?'':`${L.length?'<button class="allok" id="al"></button>':''}<div class="btns">${g?'<button id="gb">上一组</button>':''}${g+1<n?`<button class="yes" id="gf">下一组</button>`:''}</div>`);
+  // 点「记住了」先变淡留在原地，点错了能放回来；翻到别的组再回来，就收走了
+  const li=[...m.querySelectorAll('.bank li')], al=$('#al'), left=()=>L.filter(x=>!known(x[0]));
+  const paint=i=>{const k=known(L[i][0]);li[i].classList.toggle('gone',k!==mem);li[i].querySelector('.ok').textContent=k?'放回来':mem?'✓ 放回了':'记住了'};
+  const all=()=>{L.forEach((x,i)=>paint(i));if(al)al.textContent=left().length?'这一组全都记住了':'全放回来';count()};
+  const put=f=>{const old=nk.ok;nk.ok={...old};f();if(saveBank())return true;nk.ok=old;alert('没存上，这个浏览器不让存东西，是不是开着无痕模式？');return false};
+  li.forEach((el,i)=>{const x=L[i];
+    el.querySelector('.w').onclick=()=>say(x[0]);
+    el.querySelector('.zz').onclick=()=>{if(nk.cov)el.classList.toggle('show')};
+    el.querySelector('.ok').onclick=()=>{put(()=>{if(known(x[0]))delete nk.ok[x[0]];else nk.ok[x[0]]=Date.now()});all()};
+    const b=el.querySelector('.bk'), f=()=>{const on=inBook(x[0])>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 已加':'加生词本'}; f();
+    b.onclick=()=>{const old=book,k=inBook(x[0]);book=k<0?[...book,{w:x[0],ipa:x[1],zh:x[2].split('\n'),en:'',d:day()}]:book.filter((y,j)=>j!==k);if(!saveBook()){book=old;alert('没存上，这个浏览器不让存东西，是不是开着无痕模式？')}f()};
+  });
+  if(al)al.onclick=()=>{const a=left();put(()=>{if(a.length)a.forEach(x=>nk.ok[x[0]]=Date.now());else L.forEach(x=>delete nk.ok[x[0]])});all()};
+  all();
+  const to=i=>{nk.at={...nk.at,[lv.k]:i};saveBank();draw();scrollTo(0,0)};
+  m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{nk.lv=b.dataset.l;saveBank();draw();scrollTo(0,0)});
+  $('#cv').onclick=()=>{nk.cov=!nk.cov;saveBank();const u=m.querySelector('.bank');if(u)u.classList.toggle('cov',nk.cov);li.forEach(e=>e.classList.remove('show'));$('#cv').classList.toggle('on',nk.cov);$('#cv').setAttribute('aria-pressed',nk.cov)};
+  if($('#gp'))$('#gp').onchange=e=>to(+e.target.value);
+  if($('#gb'))$('#gb').onclick=()=>to(g-1);
+  if($('#gf'))$('#gf').onclick=()=>to(g+1);
+}
 function draw(){
-  shut(); $('#ear').hidden=!playlist().length; $('#t5').className=tab===5?'on':'';
+  shut(); if(tab!==6)here=[]; $('#t6').className=tab===6?'on':''; $('#ear').hidden=!playlist().length; $('#t5').className=tab===5?'on':'';
   $('#t1').className=tab===1?'on':''; $('#t2').className=tab===2?'on':''; $('#t3').className=tab===3?'on':''; $('#t4').className=tab===4?'on':'';
   if(tab===4){$('#cnt').textContent='';return form()}
   if(tab===5)return shelf();
+  if(tab===6)return bankPage();
   if(tab>1){
     const L=W.filter(x=>done(x)===(tab===3)).reverse();
     $('#cnt').textContent=`${L.length} 个`;
@@ -402,6 +482,7 @@ $('#t1').onclick=()=>{tab=1;solo=null;build();open=!!(q[0]&&qOpen&&qOpen.id===id
 $('#t2').onclick=()=>{tab=2;solo=null;open=false;draw()};
 $('#t3').onclick=()=>{tab=3;solo=null;open=false;draw()};
 $('#t5').onclick=()=>{tab=5;solo=null;open=false;draw();scrollTo(0,0)};
+$('#t6').onclick=()=>{tab=6;solo=null;open=false;draw();scrollTo(0,0)};
 $('#t4').onclick=()=>{tab=4;solo=null;edit=null;open=false;draw()};
 
 // —— 自己加词：查晃晃读书的词典，自动填音标和中文 ——
@@ -436,7 +517,7 @@ function form(){
   <label for="fe">英文句子<small>单词会自动标粗</small></label><textarea id="fe" lang="en" autocapitalize="sentences">${esc(x.en?plain(x):'')}</textarea><p class="tip bad" id="te" role="alert"></p>
   <label for="fc">句子的中文<small>可以不写</small></label><textarea id="fc">${esc(x.cn||'')}</textarea>
   <button class="save">${edit?'改好了':'加进去'}</button></form>
-  ${edit?'':`<div class="bak">自己加的词、生词本和学会的记录，都存在这个手机里。<br><button id="b1">复制一份备份</button><button id="b2">用备份恢复</button><p class="tip" id="tb" role="status"></p></div>`}`;
+  ${edit?'':`<div class="bak">自己加的词、生词本、学会的和记住的记录，都存在这个手机里。<br><button id="b1">复制一份备份</button><button id="b2">用备份恢复</button><p class="tip" id="tb" role="status"></p></div>`}`;
   const fw=$('#fw'), tip=$('#tw'); let timer, seq=0;
   async function look(){
     const n=++seq; let w=fw.value.trim().toLowerCase(); $('#pk').innerHTML=''; tip.textContent=''; if(!w)return;
@@ -469,11 +550,11 @@ function form(){
   };
   if(edit)return;
   const tb=t=>{$('#tb').textContent=t};
-  $('#b1').onclick=async()=>{const t=JSON.stringify({words:1,st,mine,book});try{await navigator.clipboard.writeText(t);tb('复制好了，找个地方粘贴存着，比如备忘录。')}catch(e){prompt('全选复制这一段，存起来：',t)}};
+  $('#b1').onclick=async()=>{const t=JSON.stringify({words:1,st,mine,book,bank:nk.ok});try{await navigator.clipboard.writeText(t);tb('复制好了，找个地方粘贴存着，比如备忘录。')}catch(e){prompt('全选复制这一段，存起来：',t)}};
   $('#b2').onclick=()=>{const t=prompt('把备份的那段粘贴到这里：');if(!t)return;
     try{const j=JSON.parse(t);if(j.words!==1||!Array.isArray(j.mine)||typeof j.st!=='object')throw 0;
       const ok=j.mine.filter(y=>y&&typeof y.w==='string'&&typeof y.en==='string'&&y.id&&!mine.some(z=>z.id===y.id));
-      mine=[...mine,...ok];st={...j.st,...st};saveMine();save();merge();build();
+      mine=[...mine,...ok];st={...j.st,...st};saveMine();save();merge();build();nk.ok={...okBank(j.bank),...nk.ok};saveBank();
       const bk=okBook(j.book).filter((y,i,a)=>inBook(y.w)<0&&a.findIndex(z=>z.w.toLowerCase()===y.w.toLowerCase())===i);if(bk.length){book=[...book,...bk];saveBook()}
       tb(`恢复好了，加回来 ${ok.length} 个自己加的词${bk.length?`，生词本 ${bk.length} 个`:''}。`)}
     catch(e){tb('这段不像备份，看看是不是没复制全。')}};
@@ -485,10 +566,12 @@ let ear={gap:4,loop:true,at:{}}; try{const e=JSON.parse(localStorage.getItem(EKE
 const saveEar=()=>{try{localStorage.setItem(EKEY,JSON.stringify(ear))}catch(e){}};
 const play=$('#play'); let P=null, lock=null;
 // 念出来的中文：去掉词性和括号里的补充，太长的只念前三个意思
-const speakable=z=>z.replace(/^[a-z]+\.\s*/i,'').replace(/（[^）]*）|\([^)]*\)|\[[^\]]*\]|<[^>]*>/g,'').split(/[，,；;、]/).map(t=>t.trim()).filter(Boolean).slice(0,3).join('，');
+const speakable=z=>z.replace(/^[a-z]+\.\s*/i,'').replace(/…+/g,' ').replace(/（[^）]*）|\([^)]*\)|\[[^\]]*\]|<[^>]*>/g,'').split(/[，,；;、]/).map(t=>t.trim()).filter(Boolean).slice(0,3).join('，');
 function playlist(){
   if(tab===5)return [...book].reverse().map(y=>({k:y.w,w:y.w,ipa:y.ipa,show:y.zh.slice(0,2),zh:speakable(y.zh[0]||''),en:y.en}));
   if(tab===4)return [];
+  // 词表：放这一组里还没记住的；在「记住的」里就放记住的
+  if(tab===6)return here.filter(x=>known(x[0])===(nk.lv==='ok')).map(x=>({k:x[0],w:x[0],ipa:x[1],show:x[2].split('\n'),zh:x[2].split('\n').map(speakable).join('，'),en:''}));
   const L=tab===1?(solo?[]:q):W.filter(x=>done(x)===(tab===3)).reverse();
   return L.map(x=>({k:id(x),w:x.w,ipa:x.ipa,show:[((x.pos||'')+' '+x.zh).trim()],zh:speakable(x.zh),en:x.en}));
 }
@@ -563,7 +646,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.on){s
 // 每次都拿最新的词表，不吃缓存
 function load(first){
   const s=document.createElement('script'); s.src='words.js?t='+Date.now();
-  s.onload=()=>{s.remove();const n=window.WORDS||[];if(first||n.length!==base.length){base=n;merge();if(tab!==4&&(first||(!open&&!solo))){build();draw()}}};
+  s.onload=()=>{s.remove();const n=window.WORDS||[];if(first||n.length!==base.length){base=n;merge();if(tab!==4&&tab!==6&&(first||(!open&&!solo))){build();draw()}}};
   s.onerror=()=>{s.remove();if(first&&tab!==4)m.innerHTML='<div class="end"><h1>没连上网</h1><p>等有网了再刷新一下。</p></div>'};
   document.head.appendChild(s);
 }
