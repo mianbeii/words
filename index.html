@@ -306,6 +306,11 @@ function sound(w,zh){
   const L=zh&&S&&Object.prototype.hasOwnProperty.call(S.zh,n)?S.zh[n]:[]; let i=L.indexOf(zh); if(i<0)i=L.findIndex(t=>t.startsWith(zh+'，'));
   return i<0?'':`sound/zh/${i?`${n}-${i+1}`:n}.mp3`;
 }
+// 连着听的时候把后面要念的先拿好，省得念到一半干等。只留最近十来个
+const got=new Map();
+const ready=src=>{if(!src||got.has(src))return;got.set(src,'');
+  fetch(src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>got.set(src,URL.createObjectURL(b))).catch(()=>got.delete(src));
+  if(got.size>14){const [k,u]=got.entries().next().value;got.delete(k);if(u)setTimeout(()=>URL.revokeObjectURL(u),3e4)}};
 // 放一个文件：放完 true，没拿到、放不出 false，半路被停 null。从头到尾都是同一个 AU
 const file=src=>new Promise(ok=>{
   let t; const me={fin(r){if(cur!==me)return;cur=null;clearTimeout(t);if(!r)AU.pause();ok(r)}};
@@ -313,7 +318,7 @@ const file=src=>new Promise(ok=>{
   AU.onended=()=>me.fin(true); AU.onerror=()=>me.fin(false);
   AU.onplaying=()=>{clearTimeout(t);t=setTimeout(()=>me.fin(true),(AU.duration||20)*1000+4000)};
   t=setTimeout(()=>me.fin(false),6000);
-  AU.src=src; const p=AU.play(); if(p)p.catch(()=>me.fin(false));
+  AU.src=got.get(src)||src; const p=AU.play(); if(p)p.catch(()=>me.fin(false));
 });
 // 喊手机念，念完回来；有的手机念完不吭声，所以另外掐个最长时间。念不了就叫一声 no
 const phone=(t,zh,no)=>new Promise(ok=>{
@@ -702,8 +707,9 @@ async function run(){
   hush(); awake(true);
   while(live()){
     p.zh=false; stage();
+    for(const y of [p.L[p.i],p.L[(p.i+1)%p.L.length]]){ready(sound(y.w));ready(sound(y.w,y.zh))}
     await one(false); if(!live())return;
-    await nap(700); if(!live())return;
+    await nap(p.snd?250:700); if(!live())return;
     p.zh=true; stage();
     await one(true); if(!live())return;
     await nap(ear.gap*1000); if(!live())return;
