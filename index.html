@@ -297,7 +297,10 @@ function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test
 const AU=new Audio(); AU.preload='none'; let cur=null, sndList='wait', speaking=null;
 const nm=w=>(w||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9'-]/g,'');
 // 中文要和提前念的一样才放（或者念好的那段开头就是它）；对不上说明意思改过，喊手机念
+// 苹果自己念得好听，还用手机的声音；别的手机才放文件
+const APPLE=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'speechSynthesis' in window;
 function sound(w,zh){
+  if(APPLE)return '';
   const S=window.SOUND, n=nm(w); if(!n)return '';
   if(zh===undefined)return S?S.en.includes(n)?`sound/en/${n}.mp3`:'':sndList==='wait'?`sound/en/${n}.mp3`:'';
   const L=zh&&S&&Object.prototype.hasOwnProperty.call(S.zh,n)?S.zh[n]:[]; let i=L.indexOf(zh); if(i<0)i=L.findIndex(t=>t.startsWith(zh+'，'));
