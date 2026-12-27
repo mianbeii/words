@@ -196,6 +196,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
 .tip{font-size:14px;color:var(--soft);margin:7px 2px 0;line-height:1.5}
 .tip:empty{display:none}
 .tip.bad{color:#A32A17}
+/* 念不了的时候冒一句提示，几秒就走 */
+#hint{position:fixed;z-index:60;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:22px;font-size:15px;line-height:1.45;color:#fff;background:#8E3A26;box-shadow:0 12px 24px -12px rgba(168,67,44,.6);pointer-events:none}
+#hint:empty{display:none}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pick:empty{display:none}
 .pick button{min-height:42px;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:9px 13px;font-size:15px;text-align:left;line-height:1.4}
@@ -261,6 +264,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--rose);background:#fff;bo
   <nav><button id="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6h15v10.5h-8L7.5 20v-3.5h-3z"/><path d="M8.5 10h7M8.5 13h4"/></svg>学句子</button><button id="t2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17.5h16M7 17.5a5 5 0 0 1 10 0M12 6.5V9M5.5 10l1.6 1.6M18.5 10l-1.6 1.6"/></svg>每日学</button><button id="t3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.3l2.5 2.5 4.7-5"/></svg>学会了</button><button id="t6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h10.5M9 12h10.5M9 17h10.5M5 7h.01M5 12h.01M5 17h.01"/></svg>词表</button><button id="t5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4.2L6 20V5.5a1 1 0 0 1 1-1z"/></svg>生词本</button><button id="t4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M8.5 12h7"/></svg>加词</button></nav>
   <main id="m"></main>
 </div>
+<div id="hint" role="status"></div>
 <div id="pop" role="dialog" aria-label="单词解释" aria-live="polite" tabindex="-1" hidden></div>
 <div id="play" role="dialog" aria-modal="true" aria-label="连着听" tabindex="-1" hidden></div>
 <script>
@@ -289,7 +293,43 @@ const OKAY=LINE('M5 12.6l4.6 4.6L19.2 7.4',2.4), UNDO=LINE('M8 5.5L4 9.5l4 4M4.5
 let W=[], base=[], edit=null, q=[], open=false, solo=null, tab=1, seen=null;
 
 function voice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return v.find(v=>/Samantha|Ava|Allison|Google US/i.test(v.name))||v[0]}
-function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=.88;speechSynthesis.speak(u)}
+// 单词先放 sound/ 里提前念好的，没有、没拿到，才喊手机念。sound/list.js 写着哪些词有声音，是 做声音.py 自动写的
+const AU=new Audio(); AU.preload='none'; let cur=null, sndList='wait', speaking=null;
+const nm=w=>(w||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9'-]/g,'');
+// 中文要和提前念的一样才放（或者念好的那段开头就是它）；对不上说明意思改过，喊手机念
+function sound(w,zh){
+  const S=window.SOUND, n=nm(w); if(!n)return '';
+  if(zh===undefined)return S?S.en.includes(n)?`sound/en/${n}.mp3`:'':sndList==='wait'?`sound/en/${n}.mp3`:'';
+  const L=zh&&S&&Object.prototype.hasOwnProperty.call(S.zh,n)?S.zh[n]:[]; let i=L.indexOf(zh); if(i<0)i=L.findIndex(t=>t.startsWith(zh+'，'));
+  return i<0?'':`sound/zh/${i?`${n}-${i+1}`:n}.mp3`;
+}
+// 放一个文件：放完 true，没拿到、放不出 false，半路被停 null。从头到尾都是同一个 AU
+const file=src=>new Promise(ok=>{
+  let t; const me={fin(r){if(cur!==me)return;cur=null;clearTimeout(t);if(!r)AU.pause();ok(r)}};
+  if(cur)cur.fin(null); cur=me;
+  AU.onended=()=>me.fin(true); AU.onerror=()=>me.fin(false);
+  AU.onplaying=()=>{clearTimeout(t);t=setTimeout(()=>me.fin(true),(AU.duration||20)*1000+4000)};
+  t=setTimeout(()=>me.fin(false),6000);
+  AU.src=src; const p=AU.play(); if(p)p.catch(()=>me.fin(false));
+});
+// 喊手机念，念完回来；有的手机念完不吭声，所以另外掐个最长时间。念不了就叫一声 no
+const phone=(t,zh,no)=>new Promise(ok=>{
+  if(!t)return setTimeout(ok,600);
+  if(!('speechSynthesis' in window)){no();return setTimeout(ok,600)}
+  const u=speaking=new SpeechSynthesisUtterance(t); let end=false, at=0; const t0=Date.now();
+  const fin=()=>{if(!end){end=true;clearTimeout(k);clearTimeout(q);ok()}}, k=setTimeout(fin,4000+t.length*(zh?450:220)), q=setTimeout(()=>{if(!at&&speaking===u)no()},3000);
+  u.lang=zh?'zh-CN':'en-US'; u.rate=zh?1:.88;
+  const v=zh?speechSynthesis.getVoices().filter(v=>/^(zh|cmn)[-_](CN|Hans)/i.test(v.lang)):[voice()], s=zh?v.find(v=>/Tingting|Ting-Ting|婷婷|普通话/i.test(v.name))||v[0]:v[0]; if(s)u.voice=s;
+  u.onstart=()=>{at=Date.now()};
+  u.onend=()=>{if(speaking===u&&Date.now()-(at||t0)<150)no();fin()};
+  u.onerror=e=>{if(speaking===u&&!/^(canceled|interrupted)$/.test(e&&e.error||''))no();fin()};
+  speechSynthesis.speak(u);
+});
+const hush=()=>{speaking=null;if('speechSynthesis' in window)speechSynthesis.cancel();if(cur)cur.fin(null)};
+let hintT; const hint=t=>{$('#hint').textContent=t;clearTimeout(hintT);hintT=setTimeout(()=>{$('#hint').textContent=''},4000)};
+const mute=w=>hint(`「${w}」还没有声音，这台手机也念不了`);
+async function say(w){hush();const f=sound(w);if(!f||await file(f)===false)phone(w,false,()=>mute(w))}
+function sayLine(t){hush();phone(t,false,()=>hint('这台手机念不了整句，单词可以点小喇叭听'))}
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 
 // 学到哪张、后面怎么排，记在手机里：切走、关掉再回来，还是那一张
@@ -358,7 +398,7 @@ function card(x){
   $('#c').onclick=e=>{const t=e.target.closest('.t');if(t)return peek(t);if(!open){open=true;draw()}};
   $('#c').onkeydown=e=>{if(e.target.matches('.t')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return peek(e.target,true)}
     if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')&&!open){e.preventDefault();open=true;draw()}};
-  $('#s1').onclick=e=>{e.stopPropagation();say(plain(x))};
+  $('#s1').onclick=e=>{e.stopPropagation();sayLine(plain(x))};
   if(open)$('#s2').onclick=e=>{e.stopPropagation();say(x.w)};
   if(open)bookBtn($('#bk'),{w:x.w,ipa:x.ipa||'',zh:[((x.pos||'')+' '+x.zh).trim()],en:x.en});
   if($('#ed')){
@@ -639,32 +679,41 @@ async function awake(on){
   try{if(on){if(!lock&&navigator.wakeLock){const k=await navigator.wakeLock.request('screen');if(P&&P.on&&!lock){lock=k;k.addEventListener('release',()=>{if(lock===k)lock=null})}else k.release()}}
     else if(lock){const k=lock;lock=null;await k.release()}}catch(e){}
 }
-// 念一段，念完回来；有的手机念完不吭声，所以另外掐个最长时间
-let speaking=null;
-const speak=(t,zh)=>new Promise(ok=>{
-  if(!t||!('speechSynthesis' in window))return setTimeout(ok,600);
-  const u=speaking=new SpeechSynthesisUtterance(t); let end=false;
-  const fin=()=>{if(!end){end=true;clearTimeout(k);ok()}}, k=setTimeout(fin,4000+t.length*(zh?450:220));
-  u.lang=zh?'zh-CN':'en-US'; u.rate=zh?1:.88;
-  const v=zh?speechSynthesis.getVoices().filter(v=>/^(zh|cmn)[-_](CN|Hans)/i.test(v.lang)):[voice()], s=zh?v.find(v=>/Tingting|Ting-Ting|婷婷|普通话/i.test(v.name))||v[0]:v[0]; if(s)u.voice=s;
-  u.onend=u.onerror=fin; speechSynthesis.speak(u);
-});
-const hush=()=>{if('speechSynthesis' in window)speechSynthesis.cancel()};
+// 空档也用同一个 AU 放一段没声音的，声音不断开，锁屏以后手机才不容易掐掉
+const blank={}, still=ms=>{
+  if(!blank[ms]){const n=ms*8,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(i,x)=>[...x].forEach((c,j)=>b[i+j]=c.charCodeAt(0));
+    t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+    blank[ms]=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+  return blank[ms]};
 async function run(){
   // 每次开念都换一个号；暂停、翻页、关掉之后，旧的那一轮自己就停
-  const me=P.run=(P.run||0)+1, p=P, live=()=>P===p&&p.on&&p.run===me, nap=ms=>new Promise(r=>setTimeout(r,ms));
+  const me=P.run=(P.run||0)+1, p=P, live=()=>P===p&&p.on&&p.run===me;
+  // p.snd：正在放文件，锁屏也接着放；喊手机念的时候锁屏会断，就停在这个词
+  const one=async zh=>{
+    const x=p.L[p.i], f=zh?sound(x.w,x.zh):sound(x.w); p.snd=!!f;
+    if(f&&await file(f)!==false||!live())return;
+    p.snd=false; if(document.hidden){stop();return stage()}
+    await phone(zh?x.zh:x.w,zh,()=>{if(live()&&!p.told){p.told=true;mute(x.w)}});
+  };
+  const nap=async ms=>{if(!p.snd||await file(still(ms))===false)await new Promise(r=>setTimeout(r,ms))};
   hush(); awake(true);
   while(live()){
-    const x=p.L[p.i]; p.zh=false; stage();
-    await speak(x.w); if(!live())return;
+    p.zh=false; stage();
+    await one(false); if(!live())return;
     await nap(700); if(!live())return;
     p.zh=true; stage();
-    await speak(x.zh,true); if(!live())return;
+    await one(true); if(!live())return;
     await nap(ear.gap*1000); if(!live())return;
     if(p.i+1>=p.L.length&&!ear.loop){p.on=false;p.i=0;p.over=true;awake(false);return stage()}
     p.i=(p.i+1)%p.L.length;
   }
 }
+// 锁屏上的播放、暂停、上一个、下一个
+const lockKeys=on=>{const s=navigator.mediaSession;if(!s)return;const go1=()=>{if(P&&!P.on){P.on=true;P.over=false;run()}},off=()=>{if(P&&P.on){stop();stage()}};
+  for(const [k,f] of [['play',go1],['pause',off],['previoustrack',()=>P&&go(-1)],['nexttrack',()=>P&&go(1)]])try{s.setActionHandler(k,on?f:null)}catch(e){}
+  if(!on)try{s.metadata=null}catch(e){}};
+// 来电话、别的软件抢了声音，手机会自己按停，页面跟着停在这个词
+AU.addEventListener('pause',()=>{if(cur&&AU.paused&&!AU.ended&&P&&P.on){stop();stage()}});
 function stop(){if(!P)return;P.on=false;P.run++;hush();awake(false)}
 function go(d){P.i=(P.i+d+P.L.length)%P.L.length;P.zh=false;P.over=false;if(P.on)run();else{P.zh=true;stage()}}
 // 每一栏各记各的：听到哪个、后面还有哪些。那个词要是已经学会拿走了，就从它后面第一个还在的接着
@@ -675,9 +724,10 @@ function stage(){
   const x=P.L[P.i], hid=P.zh||!P.on?'':' hid';
   $('#pn').textContent=P.over?'听完一遍啦':`${P.i+1} / ${P.L.length}`;
   $('#pd').innerHTML=`<strong lang="en">${esc(x.w)}</strong><span class="ipa">${x.ipa?`/${esc(x.ipa)}/`:''}</span>${x.show.map(z=>`<p class="zh${hid}">${esc(z).replace(/^([a-z]+\.) /,'<i>$1</i>')}</p>`).join('')}${x.en?`<p class="from" lang="en">${esc(x.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`:''}`;
+  if(navigator.mediaSession&&window.MediaMetadata)try{navigator.mediaSession.metadata=new MediaMetadata({title:x.w,artist:'连着听'})}catch(e){}
   const b=$('#pp'); b.innerHTML=P.on?IC.pause:IC.play; b.setAttribute('aria-label',P.on?'暂停':P.over?'再听一遍':'接着听');
 }
-function shutPlay(){stop();P=null;play.innerHTML='';play.hidden=true;document.body.style.overflow='';$('#ear').focus({preventScroll:true})}
+function shutPlay(){stop();P=null;lockKeys(false);play.innerHTML='';play.hidden=true;document.body.style.overflow='';$('#ear').focus({preventScroll:true})}
 $('#ear').onclick=()=>{
   const L=playlist(); if(!L.length)return;
   const i=left(L); document.body.style.overflow='hidden';
@@ -688,7 +738,7 @@ $('#ear').onclick=()=>{
   play.hidden=false; play.focus({preventScroll:true});
 };
 function listen(L,i){
-  P={L,i,on:true,zh:false,run:0,tab};
+  P={L,i,on:true,zh:false,run:0,tab}; lockKeys(true);
   play.innerHTML=`<div class="pin"><div class="ptop"><span id="pn"></span><button id="px">收起</button></div><div class="disc" id="pd"></div>
   <div class="ctl"><button class="sm" id="pl"></button><button id="pb" aria-label="上一个">${IC.prev}</button><button class="yes" id="pp"></button><button id="pf" aria-label="下一个">${IC.next}</button><button class="sm" id="pg"></button></div></div>`;
   const opts=()=>{$('#pl').innerHTML=ear.loop?IC.loop+'循环':IC.once+'一遍';$('#pg').innerHTML=IC.gap+`隔 ${ear.gap} 秒`;$('#pg').setAttribute('aria-label',`每个词隔 ${ear.gap} 秒，点一下换`)};
@@ -699,11 +749,14 @@ function listen(L,i){
   opts(); play.hidden=false; play.scrollTop=0; play.focus({preventScroll:true}); run();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!play.hidden)shutPlay()});
-// 锁屏或切走，手机会掐掉声音，就停在这个词，回来点「接着听」
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.on){stop();stage()}});
+// 锁屏或切走：放声音文件的接着放；喊手机念的会被掐掉，就停在这个词，回来点「接着听」
+document.addEventListener('visibilitychange',()=>{if(!P||!P.on)return;if(!document.hidden)awake(true);else if(!P.snd){stop();stage()}});
 
 // 每次都拿最新的词表，不吃缓存
 function load(first){
+  // 哪些词有声音；没有这个文件也不要紧，全喊手机念
+  const a=document.createElement('script'); a.src='sound/list.js?t='+Date.now();
+  a.onload=()=>{a.remove();sndList='ok'}; a.onerror=()=>{a.remove();sndList='no'}; document.head.appendChild(a);
   const s=document.createElement('script'); s.src='words.js?t='+Date.now();
   s.onload=()=>{s.remove();const n=window.WORDS||[];if(first||n.length!==base.length){base=n;merge();if(tab!==4&&tab!==6&&(first||(!open&&!solo))){build();draw()}}};
   s.onerror=()=>{s.remove();if(first&&tab!==4)m.innerHTML='<div class="end"><h1>没连上网</h1><p>等有网了再刷新一下。</p></div>'};
